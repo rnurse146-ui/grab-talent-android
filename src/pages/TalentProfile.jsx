@@ -16,6 +16,7 @@ import AvailabilityMiniCalendar from '@/components/talent/AvailabilityMiniCalend
 import AvailabilityManager from '@/components/talent/AvailabilityManager';
 import ShareProfile from '@/components/talent/ShareProfile';
 import JunkFolderReminder from '@/components/talent/JunkFolderReminder';
+import MediaViewer from '@/components/talent/MediaViewer';
 import PageHeader from '@/components/PageHeader';
 import Logo from '@/components/Logo';
 import SafetyMenu from '@/components/safety/SafetyMenu';
@@ -37,7 +38,7 @@ export default function TalentProfile() {
   const [user, setUser] = useState(null);
   const [isOwner, setIsOwner] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [selectedImage, setSelectedImage] = useState(null);
+  const [viewerIndex, setViewerIndex] = useState(null);
   // Hidden because of a block in either direction — the profile is unavailable
   const [blocked, setBlocked] = useState(false);
 
@@ -245,7 +246,7 @@ export default function TalentProfile() {
             <h2 className="text-xl font-semibold mb-4 flex items-center gap-2"><Image className="w-5 h-5 text-purple-400" />Gallery</h2>
             <div className="grid grid-cols-3 md:grid-cols-4 gap-3">
               {profile.media_gallery.map((url, i) => (
-                <motion.div key={i} whileHover={{ scale: 1.02 }} className="relative aspect-square rounded-xl overflow-hidden cursor-pointer bg-slate-800" onClick={() => setSelectedImage(url)}>
+                <motion.div key={i} whileHover={{ scale: 1.02 }} className="relative aspect-square rounded-xl overflow-hidden cursor-pointer bg-slate-800" onClick={() => setViewerIndex(i)}>
                   {isVideoUrl(url) ? (
                     <>
                       <video src={url} muted playsInline preload="metadata" className="w-full h-full object-cover" />
@@ -285,19 +286,13 @@ export default function TalentProfile() {
         </div>
       </div>
 
-      {selectedImage && (
-        <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-6" onClick={() => setSelectedImage(null)}>
-          {isVideoUrl(selectedImage) ? (
-            <video src={selectedImage} controls autoPlay className="max-w-full max-h-full" onClick={e => e.stopPropagation()} />
-          ) : isAudioUrl(selectedImage) ? (
-            <div className="w-full max-w-sm p-6 bg-zinc-900 rounded-2xl border border-zinc-800 flex flex-col items-center gap-4" onClick={e => e.stopPropagation()}>
-              <Music className="w-10 h-10 text-purple-400" />
-              <audio src={selectedImage} controls autoPlay className="w-full" />
-            </div>
-          ) : (
-            <img src={selectedImage} alt="" className="max-w-full max-h-full object-contain" />
-          )}
-        </div>
+      {viewerIndex !== null && profile.media_gallery?.length > 0 && (
+        <MediaViewer
+          items={profile.media_gallery}
+          index={viewerIndex}
+          onIndexChange={setViewerIndex}
+          onClose={() => setViewerIndex(null)}
+        />
       )}
 
       <GuestLoginPrompt open={showLoginPrompt} onOpenChange={setShowLoginPrompt} />
