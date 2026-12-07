@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
@@ -19,14 +19,20 @@ import { getHiddenUserIds } from '@/lib/safety';
 // collaborations. Completely separate from the hire deck on Discover.
 export default function TalentNetwork() {
   const navigate = useNavigate();
+  // Session deck memory: coming back from a profile (or any detour) resumes the
+  // network deck where it was left, instead of restarting the search step.
+  const savedNetworkRef = useRef((() => {
+    try { return JSON.parse(sessionStorage.getItem('gt_network_state') || 'null'); } catch { return null; }
+  })());
+  const resumeNetwork = savedNetworkRef.current?.started ? savedNetworkRef.current : null;
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [talents, setTalents] = useState([]);
   const [index, setIndex] = useState(0);
-  const [filters, setFilters] = useState({ categories: [], cities: [] });
+  const [filters, setFilters] = useState({ categories: [], cities: [], ...(resumeNetwork?.filters || {}) });
   const [showFilters, setShowFilters] = useState(false);
-  const [started, setStarted] = useState(false);
+  const [started, setStarted] = useState(Boolean(resumeNetwork));
   const [swiping, setSwiping] = useState(null);
   const [busy, setBusy] = useState(false);
   const [celebration, setCelebration] = useState(null);
@@ -34,7 +40,7 @@ export default function TalentNetwork() {
 
   useEffect(() => { loadData(); }, []);
 
-  const loadDeck = async (myProfile, currentUser, activeFilters) => {
+  const loadDeck = async (myProfile, currentUser, activeFilters, focusId) => {
     const [swipes, all] = await Promise.all([
       base44.entities.NetworkSwipe.filter({ swiper_user_id: currentUser.id }),
       base44.entities.TalentProfile.filter({ network_open: true }, '-average_rating', 200)
@@ -55,7 +61,8 @@ export default function TalentNetwork() {
     }
 
     setTalents(list);
-    setIndex(0);
+    const focusIndex = focusId ? list.findIndex(t => t.id === focusId) : -1;
+    setIndex(focusIndex >= 0 ? focusIndex : 0);
   };
 
 
@@ -70,8 +77,10 @@ export default function TalentNetwork() {
     const mine = await base44.entities.TalentProfile.filter({ user_id: currentUser.id });
     const myProfile = mine?.[0] || null;
     setProfile(myProfile);
-    setPreviewOpen(!!myProfile?.network_open);
-    if (myProfile?.network_open) await loadDeck(myProfile, currentUser, filters);
+    setPreviewOpen(!resumeNetwork && !!myProfile?.network_open);
+    if (myProfile?.network_open) {
+      await loadDeck(myProfile, currentUser, resumeNetwork?.filters || filters, resumeNetwork?.currentTalentId);
+    }
     setLoading(false);
   };
 
@@ -159,6 +168,17 @@ export default function TalentNetwork() {
     setFilters(empty);
     await startBrowsing(empty);
   };
+
+  // Remember the deck's place so a profile visit returns to the same card
+  useEffect(() => {
+    try {
+      sessionStorage.setItem('gt_network_state', JSON.stringify({
+        started,
+        filters,
+        currentTalentId: talents[index]?.id || null
+      }));
+    } catch { /* storage unavailable — the deck still works in memory */ }
+  }, [started, filters, index, talents]);
 
   const currentTalent = talents[index];
   const filterCount = filters.categories.length + filters.cities.length;

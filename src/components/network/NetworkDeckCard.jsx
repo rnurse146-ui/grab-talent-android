@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { MapPin, Star, CheckCircle2, Users, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { MapPin, Star, CheckCircle2, Users, Sparkles, User } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import DeckVideo from '@/components/DeckVideo';
 import { categoryLabel } from '@/lib/categoryLabel';
@@ -83,6 +84,15 @@ export default function NetworkDeckCard({ talent, onSwipe, swiping, disabled, fo
                 {talent.specialties.slice(0, 4).join(' · ')}
               </p>
             )}
+            <Link
+              to={`/TalentProfile?id=${talent.id}`}
+              state={{ fromNetwork: true }}
+              onClick={e => e.stopPropagation()}
+              onPointerDown={e => e.stopPropagation()}
+              className="mt-3 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-black hover:bg-zinc-200 transition-colors"
+            >
+              <User className="w-4 h-4" /> View full profile
+            </Link>
             <p className="mt-3 text-sm text-zinc-400">
               <Users className="inline w-4 h-4 mr-1" />{footnote}
             </p>

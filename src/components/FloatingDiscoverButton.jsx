@@ -13,7 +13,8 @@ export default function FloatingDiscoverButton() {
 
   if (isLoadingAuth) return null;
   if (!isAuthenticated && !isGuest) return null; // plain login screen needs no shortcut
-  if (location.state?.fromDeck) return null; // the profile shows its own "Back to deck" button
+  // A profile opened from a swiping deck shows its own "Back to ..." button instead
+  if (location.state?.fromDeck || location.state?.fromNetwork) return null;
   if (HIDDEN_PATHS.some((p) => location.pathname === p || location.pathname.startsWith(p + '/'))) return null;
 
   return (
