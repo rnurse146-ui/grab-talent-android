@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import GuestLoginPrompt from '@/components/GuestLoginPrompt';
 import { categoryLabel } from '@/lib/categoryLabel';
 import { money } from '@/lib/currency';
@@ -9,7 +9,7 @@ import { base44 } from '@/api/base44Client';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Star, MapPin, Banknote, CheckCircle2, Clock, Calendar, ChevronLeft, MessageSquare, Image, Loader2, Award, Eye, Pencil, Instagram, Facebook, Youtube, Globe, Music, Play } from 'lucide-react';
+import { Star, MapPin, Banknote, CheckCircle2, Clock, Calendar, ChevronLeft, MessageSquare, Image, Loader2, Award, Eye, Pencil, Instagram, Facebook, Youtube, Globe, Music, Play, Compass } from 'lucide-react';
 import TikTokIcon from '@/components/TikTokIcon';
 import { isVideoUrl, isAudioUrl } from '@/lib/mediaType';
 import AvailabilityMiniCalendar from '@/components/talent/AvailabilityMiniCalendar';
@@ -30,6 +30,9 @@ export default function TalentProfile() {
   const eventName = urlParams.get('event_name');
 
   const navigate = useNavigate();
+  const location = useLocation();
+  // Opened from the swiping deck — offer a one-tap way straight back to it
+  const fromDeck = Boolean(location.state?.fromDeck);
   const { isGuest } = useAuth();
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
 
@@ -97,7 +100,7 @@ export default function TalentProfile() {
   return (
     <div className="min-h-screen bg-black text-white">
       <div className="flex items-center justify-between px-6 pb-4 pt-[calc(env(safe-area-inset-top)+1rem)] border-b border-zinc-800 bg-black sticky top-0 md:top-14 z-10">
-        <Button variant="outline" onClick={() => navigate(-1)} className="bg-white/10 border-white/30 text-white hover:bg-white/20 font-semibold"><ChevronLeft className="w-4 h-4 mr-1" />Back</Button>
+        <Button variant="outline" onClick={() => navigate(-1)} className="bg-white/10 border-white/30 text-white hover:bg-white/20 font-semibold"><ChevronLeft className="w-4 h-4 mr-1" />{fromDeck ? 'Back to deck' : 'Back'}</Button>
         <Link to={isGuest ? '/' : createPageUrl('Dashboard')}><Logo className="h-12 w-auto" variant="light" /></Link>
         {isOwner ? (<Link to={createPageUrl('TalentSetup') + '?edit=true'}><Button size="sm" className="bg-white text-black hover:bg-zinc-100">Edit Profile</Button></Link>) : (<div className="w-20" />)}
       </div>
@@ -137,7 +140,7 @@ export default function TalentProfile() {
         </div>
       )}
 
-      <div className="max-w-4xl mx-auto px-6 py-8">
+      <div className={`max-w-4xl mx-auto px-6 py-8 ${fromDeck && !isOwner ? 'pb-28' : ''}`}>
         <div className="flex flex-col md:flex-row gap-8 mb-10">
           <div className="md:w-1/3">
             <div className="rounded-3xl overflow-hidden bg-slate-800">
@@ -293,6 +296,17 @@ export default function TalentProfile() {
           onIndexChange={setViewerIndex}
           onClose={() => setViewerIndex(null)}
         />
+      )}
+
+      {fromDeck && !isOwner && (
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="fab-bottom fixed right-4 md:right-6 z-50 flex h-12 items-center justify-center gap-2 rounded-full bg-purple-600 px-5 text-white font-semibold shadow-lg shadow-purple-600/40 hover:bg-purple-500 active:scale-95 transition-transform"
+        >
+          <Compass className="w-5 h-5" />
+          Back to deck
+        </button>
       )}
 
       <GuestLoginPrompt open={showLoginPrompt} onOpenChange={setShowLoginPrompt} />
