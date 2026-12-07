@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
 import { createPageUrl } from '@/utils';
 import { categoryLabel } from '@/lib/categoryLabel';
+import { isImageUrl } from '@/lib/mediaType';
 import { TALENT_CATEGORIES } from '@/lib/talentCategories';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -1048,6 +1049,8 @@ export default function Discover() {
                   <div className="relative aspect-[3/4]">
                     {currentTalent.profile_video && currentTalent.profile_video.match(/\.(mp4|mov|webm)/i) ? (
                       <DeckVideo src={currentTalent.profile_video} poster={currentTalent.profile_photo} />
+                    ) : currentTalent.profile_video && isImageUrl(currentTalent.profile_video) ? (
+                      <img src={currentTalent.profile_video} alt={currentTalent.stage_name} className="w-full h-full object-cover" />
                     ) : currentTalent.profile_photo ? (
                       <img src={currentTalent.profile_photo} alt={currentTalent.stage_name} className="w-full h-full object-cover" />
                     ) : (

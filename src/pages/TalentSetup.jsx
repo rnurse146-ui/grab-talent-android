@@ -11,7 +11,7 @@ import { ChevronRight, ChevronLeft, Camera, Upload, Music, Star, Banknote, Check
 import Logo from '@/components/Logo';
 import MobileSheetSelect from '@/components/MobileSheetSelect';
 import CameraCapture from '@/components/CameraCapture';
-import { isVideoUrl, isAudioUrl } from '@/lib/mediaType';
+import { isVideoUrl, isAudioUrl, isImageUrl } from '@/lib/mediaType';
 import { CURRENCIES, currencySymbol, money } from '@/lib/currency';
 
 // Downscale large photos before upload — keeps setup uploads fast on mobile data
@@ -165,10 +165,14 @@ export default function TalentSetup() {
     if (file) handlePhotoFile(file);
   };
 
-  const handleVideoFile = (file) => uploadAndApply(file, (url) => {
-    setProfileVideo(url);
-    setFormData(prev => ({ ...prev, profile_video: url }));
-  });
+  // The hero slot takes a photograph just as happily as a video or audio clip
+  const handleVideoFile = async (file) => {
+    const prepared = file.type?.startsWith('image/') ? await compressImage(file) : file;
+    await uploadAndApply(prepared, (url) => {
+      setProfileVideo(url);
+      setFormData(prev => ({ ...prev, profile_video: url }));
+    });
+  };
 
   const handleVideoUpload = (e) => {
     const file = e.target.files?.[0];
@@ -442,15 +446,17 @@ export default function TalentSetup() {
 
           {step === 4 && (
             <motion.div key="step4" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-6">
-              <div className="text-center mb-6"><Video className="w-10 h-10 text-pink-400 mx-auto mb-3" /><h2 className="text-xl font-semibold">Showcase Your Talent</h2></div>
-              <div className="p-4 rounded-xl bg-gradient-to-r from-orange-500/20 to-purple-500/20 border border-orange-500/40 mb-6 flex items-start gap-3"><Sparkles className="w-5 h-5 text-orange-400 shrink-0 mt-0.5" /><p className="text-sm text-orange-100"><strong>Tip:</strong> Add a video showing off your talent — profiles with a video appear first and get up to 5× more views. This is the first thing people see!</p></div>
+              <div className="text-center mb-6"><Video className="w-10 h-10 text-pink-400 mx-auto mb-3" /><h2 className="text-xl font-semibold">Showcase Your Best Work</h2></div>
+              <div className="p-4 rounded-xl bg-gradient-to-r from-orange-500/20 to-purple-500/20 border border-orange-500/40 mb-6 flex items-start gap-3"><Sparkles className="w-5 h-5 text-orange-400 shrink-0 mt-0.5" /><p className="text-sm text-orange-100"><strong>Tip:</strong> Lead with your best work — a photograph, a music clip or a video. Profiles with media up top get up to 5× more views. This is the first thing people see!</p></div>
               <div>
-                <Label className="text-slate-400">Intro Video / Music Sample <span className="text-orange-400 text-xs font-normal">★ shown first on your profile</span></Label>
-                <p className="text-xs text-slate-500 mt-1 mb-3">Upload a short video clip or audio file — this is the first thing people see, so it's highly recommended! Supports MP4, MOV, MP3, WAV.</p>
+                <Label className="text-slate-400">Best Work — Photography, Music or Video <span className="text-orange-400 text-xs font-normal">★ shown first on your profile</span></Label>
+                <p className="text-xs text-slate-500 mt-1 mb-3">Upload your strongest piece of work: a photograph, a music clip or a video. This is the first thing people see, so it's highly recommended! Supports JPG, PNG, MP4, MOV, MP3, WAV.</p>
                 <div className="flex items-center gap-4">
                   {profileVideo ? (
                     <div className="flex-1">
-                      {profileVideo.match(/\.(mp4|mov|webm)/i) ? (
+                      {isImageUrl(profileVideo) ? (
+                        <img src={profileVideo} alt="Best work" className="w-full rounded-xl max-h-40 object-cover bg-slate-900" />
+                      ) : profileVideo.match(/\.(mp4|mov|webm)/i) ? (
                         <video src={profileVideo} controls className="w-full rounded-xl max-h-40 bg-slate-900" />
                       ) : (
                         <audio src={profileVideo} controls className="w-full" />
@@ -462,7 +468,7 @@ export default function TalentSetup() {
                     </div>
                   )}
                   <div className="flex flex-col gap-2">
-                    <label className="cursor-pointer"><input type="file" accept="video/*,audio/*" onChange={handleVideoUpload} className="hidden" /><div className="px-4 py-2 bg-orange-600 hover:bg-orange-500 rounded-lg text-sm font-medium">{uploading ? 'Uploading...' : profileVideo ? 'Replace Video' : 'Upload Video'}</div></label>
+                    <label className="cursor-pointer"><input type="file" accept="image/*,video/*,audio/*" onChange={handleVideoUpload} className="hidden" /><div className="px-4 py-2 bg-orange-600 hover:bg-orange-500 rounded-lg text-sm font-medium">{uploading ? 'Uploading...' : profileVideo ? 'Replace Work' : 'Upload Work'}</div></label>
                     <button type="button" onClick={() => setShowCamera('video')} className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 rounded-lg text-sm font-medium flex items-center justify-center gap-1.5"><Camera className="w-3.5 h-3.5" />Record with Camera</button>
                     {profileVideo && <button type="button" onClick={() => { setProfileVideo(null); setFormData(prev => ({ ...prev, profile_video: '' })); }} className="px-4 py-2 bg-red-900/30 hover:bg-red-900/50 text-red-400 rounded-lg text-sm">Remove</button>}
                   </div>

@@ -5,6 +5,7 @@ import { MapPin, Star, CheckCircle2, Users, Sparkles, User } from 'lucide-react'
 import { Badge } from '@/components/ui/badge';
 import DeckVideo from '@/components/DeckVideo';
 import { categoryLabel } from '@/lib/categoryLabel';
+import { isImageUrl } from '@/lib/mediaType';
 
 // One performer in the collab deck — same swipe feel as the hire deck, but the
 // card is about what they do rather than what they cost.
@@ -39,6 +40,8 @@ export default function NetworkDeckCard({ talent, onSwipe, swiping, disabled, fo
         <div className="relative aspect-[3/4]">
           {isVideo ? (
             <DeckVideo src={talent.profile_video} poster={talent.profile_photo} />
+          ) : talent.profile_video && isImageUrl(talent.profile_video) ? (
+            <img src={talent.profile_video} alt={talent.stage_name} className="w-full h-full object-cover" />
           ) : talent.profile_photo ? (
             <img src={talent.profile_photo} alt={talent.stage_name} className="w-full h-full object-cover" />
           ) : (

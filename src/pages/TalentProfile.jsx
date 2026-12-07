@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Star, MapPin, Banknote, CheckCircle2, Clock, Calendar, ChevronLeft, MessageSquare, Image, Loader2, Award, Eye, Pencil, Instagram, Facebook, Youtube, Globe, Music, Play, Compass, Handshake } from 'lucide-react';
 import TikTokIcon from '@/components/TikTokIcon';
-import { isVideoUrl, isAudioUrl } from '@/lib/mediaType';
+import { isVideoUrl, isAudioUrl, isImageUrl } from '@/lib/mediaType';
 import AvailabilityMiniCalendar from '@/components/talent/AvailabilityMiniCalendar';
 import AvailabilityManager from '@/components/talent/AvailabilityManager';
 import ShareProfile from '@/components/talent/ShareProfile';
@@ -149,6 +149,8 @@ export default function TalentProfile() {
               {profile.profile_video ? (
                 profile.profile_video.match(/\.(mp4|mov|webm)/i) ? (
                   <video src={profile.profile_video} controls autoPlay muted loop playsInline className="w-full aspect-square object-cover" poster={profile.profile_photo || undefined} />
+                ) : isImageUrl(profile.profile_video) ? (
+                  <img src={profile.profile_video} alt={`${profile.stage_name} — best work`} className="w-full aspect-square object-cover" />
                 ) : (
                   <div className="aspect-square flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-purple-900 to-orange-900 p-6">
                     {profile.profile_photo && <img src={profile.profile_photo} alt={profile.stage_name} className="w-24 h-24 rounded-full object-cover border-4 border-white/20" />}
