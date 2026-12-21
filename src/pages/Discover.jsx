@@ -355,6 +355,12 @@ export default function Discover() {
       return;
     }
     setSwiping(direction);
+    // Move the deck on straight away: if saving the swipe is slow or fails, the
+    // card must never stay stuck off-screen with the deck frozen
+    setTimeout(() => {
+      setSwiping(null);
+      setCurrentIndex(prev => prev + 1);
+    }, 300);
 
     // Already saved from an earlier swipe (rewound back to them): don't double-save
     const alreadyMaybe = direction === 'right' &&
@@ -389,11 +395,6 @@ export default function Discover() {
     if (direction === 'left') setPassedCount(prev => prev + 1);
     setLastPass({ talent, historyId: historyRecord?.id || null, maybeId, wasPass: direction === 'left' });
     setSwipedIds(prev => new Set([...prev, talent.id]));
-
-    setTimeout(() => {
-      setSwiping(null);
-      setCurrentIndex(prev => prev + 1);
-    }, 300);
   };
 
   const currentTalent = talents[currentIndex];
@@ -435,7 +436,7 @@ export default function Discover() {
   };
 
   if (showWelcome) return (
-    <div className="min-h-screen bg-black text-white flex flex-col">
+    <div className="h-[100dvh] bg-black text-white flex flex-col">
       {/* Header */}
       <div className="flex items-center justify-between px-6 pb-4 pt-[calc(env(safe-area-inset-top)+1rem)] border-b border-zinc-800 bg-black">
         <div className="flex items-center gap-2">
@@ -462,7 +463,7 @@ export default function Discover() {
         ))}
       </div>
 
-      <div className="flex-1 overflow-y-auto overscroll-contain">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
         <div className="max-w-lg mx-auto px-6 pt-8 pb-32 md:pb-8">
 
           <AnimatePresence mode="wait">
@@ -1043,7 +1044,7 @@ export default function Discover() {
                 onDragEnd={handleDragEnd}
                 transition={{ duration: 0.3 }}
                 className="w-full max-w-sm cursor-grab active:cursor-grabbing select-none"
-                style={{ touchAction: 'none' }}
+                style={{ touchAction: 'pan-y' }}
               >
                 <div className="bg-slate-900 rounded-3xl overflow-hidden border border-slate-800 shadow-2xl">
                   <div className="relative aspect-[3/4]">

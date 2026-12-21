@@ -16,7 +16,7 @@ export default function GuestWelcomePopup({ open, onClose }) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.15 }}
           onClick={onClose}
-          className="fixed inset-0 z-[80] bg-black/95 backdrop-blur-sm flex items-center justify-center px-6"
+          className="fixed inset-0 z-[80] bg-black/95 backdrop-blur-sm flex items-start sm:items-center justify-center px-6 py-16 overflow-y-auto"
         >
           {/* Close button — always visible, top-right */}
           <button

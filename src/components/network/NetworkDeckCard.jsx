@@ -34,7 +34,7 @@ export default function NetworkDeckCard({ talent, onSwipe, swiping, disabled, fo
       onDragEnd={handleDragEnd}
       transition={{ duration: 0.3 }}
       className="w-full max-w-sm cursor-grab active:cursor-grabbing select-none"
-      style={{ touchAction: 'none' }}
+      style={{ touchAction: 'pan-y' }}
     >
       <div className="bg-zinc-900 rounded-3xl overflow-hidden border border-zinc-800 shadow-2xl">
         <div className="relative aspect-[3/4]">
