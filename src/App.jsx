@@ -33,7 +33,6 @@ const SettingsPage = lazy(() => import('./pages/Settings'));
 const TalentProfilePage = lazy(() => import('./pages/TalentProfile'));
 const TalentNetworkPage = lazy(() => import('./pages/TalentNetwork'));
 const AdminReportsPage = lazy(() => import('./pages/AdminReports'));
-const CoverPage = lazy(() => import('./pages/Cover'));
 
 const PageLoader = () => (
   <div className="fixed inset-0 flex items-center justify-center">
@@ -180,7 +179,6 @@ const AppRoutes = ({ location }) => (
         <Route path="/account-security" element={<LayoutWrapper currentPageName="account-security"><AccountSecurityPage /></LayoutWrapper>} />
         <Route path="/Notifications" element={<LayoutWrapper currentPageName="Notifications"><NotificationsPage /></LayoutWrapper>} />
         <Route path="/AdminReports" element={<LayoutWrapper currentPageName="AdminReports"><AdminReportsPage /></LayoutWrapper>} />
-        <Route path="/Cover" element={<LayoutWrapper currentPageName="Cover"><CoverPage /></LayoutWrapper>} />
         <Route path="/TalentNetwork" element={<LayoutWrapper currentPageName="TalentNetwork"><TalentNetworkPage /></LayoutWrapper>} />
       </Route>
 

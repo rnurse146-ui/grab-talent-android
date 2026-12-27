@@ -8,7 +8,7 @@ import { base44 } from '@/api/base44Client';
 import {
   Star, Calendar, MessageSquare, Eye, TrendingUp,
   CheckCircle2, ChevronRight, Settings, Shield, Pencil, Mail,
-  XCircle, Loader2, Zap
+  XCircle, Loader2
 } from 'lucide-react';
 import TalentCalendar from './TalentCalendar';
 import ProfileVisibilityToggle from '@/components/talent/ProfileVisibilityToggle';
@@ -20,12 +20,6 @@ export default function TalentDashboard({ user, talentProfile, recentBookings })
   const [actingId, setActingId] = useState(null);
   const pendingBookings = recentBookings.filter(b => b.status === 'pending' && !decided[b.id]);
   const [unreadCount, setUnreadCount] = useState(0);
-  const [coverCount, setCoverCount] = useState(0);
-
-  // Open gigs on the last-minute cover board — a count is enough to point talent there
-  useEffect(() => {
-    base44.entities.CoverRequest.count({ status: 'open' }).then(setCoverCount).catch(() => {});
-  }, []);
 
   // Accepting or declining is validated server-side; a decline also messages the
   // client with an apology from the backend.
@@ -154,15 +148,6 @@ export default function TalentDashboard({ user, talentProfile, recentBookings })
                   <Calendar className="w-8 h-8 text-purple-400 mb-3" />
                   <h3 className="font-semibold mb-1">Availability</h3>
                   <p className="text-sm text-zinc-500">Block / open dates</p>
-                </motion.div>
-              </Link>
-              <Link to="/Cover">
-                <motion.div whileHover={{ scale: 1.02 }} className="p-5 rounded-2xl bg-orange-900/30 border border-orange-700/60 hover:border-orange-500 cursor-pointer h-full transition-colors">
-                  <Zap className="w-8 h-8 text-orange-400 mb-3" />
-                  <h3 className="font-semibold mb-1">Last-minute cover</h3>
-                  <p className="text-sm text-zinc-500">
-                    {coverCount > 0 ? `${coverCount} ${coverCount === 1 ? 'gig needs' : 'gigs need'} cover` : 'Gigs needing cover'}
-                  </p>
                 </motion.div>
               </Link>
             </div>
@@ -312,7 +297,6 @@ export default function TalentDashboard({ user, talentProfile, recentBookings })
                 { to: '/TalentSetup?edit=true', icon: Pencil, label: 'Edit Profile' },
                 { to: talentProfile?.id ? `/TalentProfile?id=${talentProfile.id}` : '/TalentSetup', icon: Eye, label: 'View My Profile' },
                 { to: '/TalentAvailability', icon: Calendar, label: 'Manage Availability' },
-                { to: '/Cover', icon: Zap, label: 'Last-minute cover', badge: coverCount },
                 { to: '/Verification', icon: Shield, label: 'Verification' },
                 { to: '/Bookings', icon: Calendar, label: 'All Bookings' },
                 { to: '/Messages', icon: MessageSquare, label: 'Messages', badge: unreadCount },

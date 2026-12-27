@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import {
   ChevronLeft, Calendar, Clock, MapPin, Banknote,
   Loader2, CheckCircle2, XCircle, AlertCircle,
-  MessageSquare, Star, User, Phone, CalendarX, ShieldCheck, CalendarPlus, CalendarClock, Zap
+  MessageSquare, Star, User, Phone, CalendarX, ShieldCheck, CalendarPlus, CalendarClock
 } from 'lucide-react';
 import AmendDateDialog from '@/components/booking/AmendDateDialog';
 import ReviewRequestCard from '@/components/booking/ReviewRequestCard';
@@ -46,9 +46,6 @@ export default function BookingDetails() {
   const [talentProfile, setTalentProfile] = useState(null);
   const [showAmendDate, setShowAmendDate] = useState(false);
   const [hasReview, setHasReview] = useState(false);
-  const [postingCover, setPostingCover] = useState(false);
-  const [coverPosted, setCoverPosted] = useState(false);
-  const [coverError, setCoverError] = useState('');
 
   useEffect(() => { loadData(); }, [bookingId]);
 
@@ -113,20 +110,6 @@ export default function BookingDetails() {
     setUpdating(false);
   };
 
-  // Offer a booked gig on the last-minute cover board so another performer can take it
-  const handlePostForCover = async () => {
-    setPostingCover(true);
-    setCoverError('');
-    try {
-      await base44.functions.invoke('coverRequests', { action: 'create', booking_id: booking.id });
-      setCoverPosted(true);
-    } catch (err) {
-      setCoverError(err?.response?.data?.error || err.message || 'Could not post this gig.');
-    } finally {
-      setPostingCover(false);
-    }
-  };
-
   if (loading) return (
     <div className="min-h-screen bg-black flex items-center justify-center">
       <Loader2 className="w-8 h-8 animate-spin text-white" />
@@ -159,10 +142,6 @@ export default function BookingDetails() {
   const showPaymentRelease = isSeeker &&
     booking.status === 'confirmed' &&
     booking.payment_status !== 'released';
-
-  const showCoverOption = (isTalent || isSeeker) &&
-    ['accepted', 'confirmed'].includes(booking.status) &&
-    !hasEventPassed(booking.event_date);
 
   return (
     <div className="min-h-screen bg-black text-white">
@@ -356,30 +335,6 @@ export default function BookingDetails() {
             </Link>
           )}
 
-          {showCoverOption && (
-            <div className="space-y-2">
-              {coverPosted ? (
-                <Link to="/Cover">
-                  <Button variant="outline" className="w-full border-orange-700/50 text-orange-300 hover:bg-orange-500/10">
-                    <Zap className="w-4 h-4 mr-2" />
-                    On the cover board — view it
-                  </Button>
-                </Link>
-              ) : (
-                <Button
-                  onClick={handlePostForCover}
-                  disabled={postingCover}
-                  variant="outline"
-                  className="w-full border-orange-700/50 text-orange-300 hover:bg-orange-500/10"
-                >
-                  {postingCover
-                    ? <Loader2 className="w-4 h-4 animate-spin" />
-                    : <><Zap className="w-4 h-4 mr-2" />Can't make it? Offer this gig for last-minute cover</>}
-                </Button>
-              )}
-              {coverError && <p className="text-sm text-red-400">{coverError}</p>}
-            </div>
-          )}
 
           {isSeeker && (
             <Link to={createPageUrl('TalentProfile') + `?id=${booking.talent_profile_id}`}>

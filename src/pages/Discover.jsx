@@ -531,24 +531,6 @@ export default function Discover() {
                       <p className="text-xs text-red-400 mt-1">Required — we need your event date to check talent availability</p>
                     )}
                   </div>
-                  <div
-                    onClick={() => setFilters(f => ({ ...f, lastMinuteOnly: !f.lastMinuteOnly }))}
-                    className={`flex items-center justify-between p-4 rounded-2xl border-2 cursor-pointer transition-all ${
-                      filters.lastMinuteOnly ? 'border-orange-500 bg-orange-500/10' : 'border-zinc-700 bg-zinc-900 hover:border-zinc-500'
-                    }`}
-                  >
-                    <div>
-                      <p className="font-bold text-white">⚡ Looking for someone last minute</p>
-                      <p className="text-sm text-zinc-400 mt-1">Only performers available at short notice</p>
-                    </div>
-                    <div className={`w-12 h-6 rounded-full transition-colors relative shrink-0 ml-4 ${
-                      filters.lastMinuteOnly ? 'bg-orange-500' : 'bg-zinc-700'
-                    }`}>
-                      <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${
-                        filters.lastMinuteOnly ? 'translate-x-6' : 'translate-x-0.5'
-                      }`} />
-                    </div>
-                  </div>
                   <div>
                     <label className="text-sm font-semibold text-white mb-2 block">📍 Event City</label>
                     <Input
@@ -668,6 +650,26 @@ export default function Discover() {
 
           </AnimatePresence>
 
+          {/* Last-minute cover — ticked on the final step, right before the deck starts */}
+          {welcomeStep === WELCOME_STEPS && (
+            <button
+              onClick={() => setFilters(f => ({ ...f, lastMinuteOnly: !f.lastMinuteOnly }))}
+              className={`w-full flex items-start gap-3 p-4 rounded-2xl border-2 text-left transition-all mt-8 ${
+                filters.lastMinuteOnly ? 'border-orange-500 bg-orange-500/10' : 'border-zinc-700 bg-zinc-900 hover:border-zinc-500'
+              }`}
+            >
+              <span className={`w-6 h-6 rounded-md border-2 flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                filters.lastMinuteOnly ? 'bg-orange-500 border-orange-500' : 'border-zinc-600'
+              }`}>
+                {filters.lastMinuteOnly && <span className="text-black text-sm font-bold leading-none">✓</span>}
+              </span>
+              <span>
+                <span className="block font-bold text-white">Do you need last-minute cover?</span>
+                <span className="block text-sm text-zinc-400 mt-1">Only shows performers available at short notice</span>
+              </span>
+            </button>
+          )}
+
           {/* Navigation */}
           <div className="flex gap-3 mt-10">
             {welcomeStep > 1 && (
@@ -772,7 +774,7 @@ export default function Discover() {
       {filters.lastMinuteOnly && (
         <div className="flex items-center gap-2 mx-6 mt-2 rounded-xl border border-orange-500/40 bg-orange-500/10 px-4 py-2.5 text-xs text-orange-200">
           <Zap className="w-4 h-4 shrink-0 fill-orange-300" />
-          <span className="font-medium">Looking for someone last minute — only performers available at short notice are shown.</span>
+          <span className="font-medium">You need last-minute cover — only performers available at short notice are shown.</span>
         </div>
       )}
 
@@ -905,7 +907,7 @@ export default function Discover() {
                     filters.lastMinuteOnly ? 'translate-x-5' : 'translate-x-0.5'
                   }`} />
                 </button>
-                <label className="text-sm text-slate-300">⚡ Looking for someone last minute</label>
+                <label className="text-sm text-slate-300">Do you need last-minute cover?</label>
               </div>
 
               {/* Equipment */}
