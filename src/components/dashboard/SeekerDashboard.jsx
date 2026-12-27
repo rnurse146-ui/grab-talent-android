@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { base44 } from '@/api/base44Client';
 import {
   Search, Heart, MessageSquare, Calendar, ChevronRight,
-  Users, Star, Settings
+  Users, Star, Settings, Zap
 } from 'lucide-react';
 
 export default function SeekerDashboard({ user, recentBookings, maybeList }) {
@@ -67,6 +67,13 @@ export default function SeekerDashboard({ user, recentBookings, maybeList }) {
                 <MessageSquare className="w-8 h-8 text-white mb-3" />
                 <h3 className="font-semibold mb-1">Messages</h3>
                 <p className="text-sm text-zinc-500">Chat with talent</p>
+              </motion.div>
+            </Link>
+            <Link to="/Cover">
+              <motion.div whileHover={{ scale: 1.02 }} className="p-5 rounded-2xl bg-orange-900/30 border border-orange-700/60 hover:border-orange-500 cursor-pointer h-full transition-colors">
+                <Zap className="w-8 h-8 text-orange-400 mb-3" />
+                <h3 className="font-semibold mb-1">Last-minute cover</h3>
+                <p className="text-sm text-zinc-500">Need someone fast?</p>
               </motion.div>
             </Link>
           </div>

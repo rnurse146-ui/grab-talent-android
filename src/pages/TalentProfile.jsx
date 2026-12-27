@@ -9,7 +9,7 @@ import { base44 } from '@/api/base44Client';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Star, MapPin, Banknote, CheckCircle2, Clock, Calendar, ChevronLeft, MessageSquare, Image, Loader2, Award, Eye, Pencil, Instagram, Facebook, Youtube, Globe, Music, Play, Compass, Handshake } from 'lucide-react';
+import { Star, MapPin, Banknote, CheckCircle2, Clock, Calendar, ChevronLeft, MessageSquare, Image, Loader2, Award, Eye, Pencil, Instagram, Facebook, Youtube, Globe, Music, Play, Compass, Handshake, Zap } from 'lucide-react';
 import TikTokIcon from '@/components/TikTokIcon';
 import { isVideoUrl, isAudioUrl, isImageUrl } from '@/lib/mediaType';
 import AvailabilityMiniCalendar from '@/components/talent/AvailabilityMiniCalendar';
@@ -171,6 +171,7 @@ export default function TalentProfile() {
                 <div className="flex items-center gap-3 mb-2">
                   <h1 className="text-3xl font-bold">{profile.stage_name}</h1>
                   {profile.is_verified && (<Badge className="bg-green-500 text-white"><CheckCircle2 className="w-3 h-3 mr-1" />Verified</Badge>)}
+                  {profile.last_minute_available && (<Badge className="bg-orange-500/20 text-orange-300 border border-orange-500/40"><Zap className="w-3 h-3 mr-1" />Last-minute cover</Badge>)}
                 </div>
                 <p className="text-zinc-400 text-lg capitalize">{(profile.talent_categories?.length ? profile.talent_categories : [profile.talent_category]).map(c => categoryLabel(c)).join(' • ')}</p>
               </div>
