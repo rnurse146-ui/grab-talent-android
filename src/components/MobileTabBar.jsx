@@ -1,6 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Compass, Calendar, MessageSquare, Settings as SettingsIcon, LayoutDashboard, LogIn } from 'lucide-react';
+import { Compass, Calendar, MessageSquare, LayoutDashboard, LogIn, User } from 'lucide-react';
+import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
 import { trackLocation, getTabLocation } from '@/lib/tabNavigation';
 
@@ -9,7 +10,8 @@ const TABS = [
   { to: '/Discover', label: 'Discover', Icon: Compass },
   { to: '/Bookings', label: 'Bookings', Icon: Calendar },
   { to: '/Messages', label: 'Messages', Icon: MessageSquare },
-  { to: '/Settings', label: 'Settings', Icon: SettingsIcon },
+  // Profile: talent land on their own performer profile, everyone else on their profile & settings
+  { to: '/Profile', label: 'Profile', Icon: User },
 ];
 
 export default function MobileTabBar() {
@@ -18,6 +20,23 @@ export default function MobileTabBar() {
   const navigate = useNavigate();
   // Per-tab scroll memory — preserves each tab's scroll height/state across switches
   const scrollMemory = useRef({});
+  // The signed-in performer's own profile, so the Profile tab can open it directly
+  const [talentProfileId, setTalentProfileId] = useState(null);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const me = await base44.auth.me();
+        const mine = await base44.entities.TalentProfile.filter({ user_id: me.id });
+        if (!cancelled) setTalentProfileId(mine[0]?.id || null);
+      } catch {
+        if (!cancelled) setTalentProfileId(null);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [isAuthenticated]);
 
   // Track every location so each tab remembers the sub-page it was left on
   const activeTab = trackLocation(location.pathname, location.search);
@@ -76,6 +95,15 @@ export default function MobileTabBar() {
       containerY: container ? container.scrollTop : 0,
     };
 
+    if (to === '/Profile') {
+      if (talentProfileId) {
+        navigate(`/TalentProfile?id=${talentProfileId}`, { state: { backTo: '/Dashboard' } });
+      } else if (location.pathname !== '/Settings' || location.search) {
+        navigate('/Settings');
+      }
+      return;
+    }
+
     if (to === activeTab) {
       // Re-tapping the active tab resets it to its clean base view
       if (location.pathname !== to || location.search || location.hash) {
@@ -97,7 +125,10 @@ export default function MobileTabBar() {
     <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-black border-t border-zinc-800" style={{ transform: 'translateZ(0)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
       <div className="flex items-stretch justify-around px-2 h-16">
         {TABS.map(({ to, label, Icon }) => {
-          const isActive = to === activeTab;
+          const onOwnProfile = !!talentProfileId
+            && location.pathname === '/TalentProfile'
+            && new URLSearchParams(location.search).get('id') === talentProfileId;
+          const isActive = to === '/Profile' ? (activeTab === '/Settings' || onOwnProfile) : to === activeTab;
           return (
             <button
               key={to}
