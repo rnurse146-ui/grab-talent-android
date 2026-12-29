@@ -7,11 +7,12 @@ import { trackLocation, getTabLocation } from '@/lib/tabNavigation';
 
 const TABS = [
   { to: '/Dashboard', label: 'Dashboard', Icon: LayoutDashboard },
-  { to: '/Discover', label: 'Discover', Icon: Compass },
   { to: '/Bookings', label: 'Bookings', Icon: Calendar },
-  { to: '/Messages', label: 'Messages', Icon: MessageSquare },
-  // Profile: talent land on their own performer profile, everyone else on their profile & settings
+  // Profile: talent land on their own performer profile, everyone else on their profile & settings.
+  // Sits in the middle as the hub, with bookings and messages either side.
   { to: '/Profile', label: 'Profile', Icon: User },
+  { to: '/Messages', label: 'Messages', Icon: MessageSquare },
+  { to: '/Discover', label: 'Discover', Icon: Compass },
 ];
 
 export default function MobileTabBar() {
@@ -129,6 +130,26 @@ export default function MobileTabBar() {
             && location.pathname === '/TalentProfile'
             && new URLSearchParams(location.search).get('id') === talentProfileId;
           const isActive = to === '/Profile' ? (activeTab === '/Settings' || onOwnProfile) : to === activeTab;
+
+          // The profile tab is the hub: a white circle in the middle of the bar
+          if (to === '/Profile') {
+            return (
+              <button
+                key={to}
+                type="button"
+                onClick={(e) => handleTabTap(e, to)}
+                className="flex flex-col items-center justify-end flex-1 pb-1.5"
+              >
+                <span
+                  className={`flex items-center justify-center w-14 h-14 -mt-5 rounded-full bg-white shadow-lg transition-transform ${isActive ? 'ring-2 ring-purple-400 scale-105' : ''}`}
+                >
+                  <Icon className="w-6 h-6 text-black" strokeWidth={2.2} />
+                </span>
+                <span className={`text-[11px] font-medium ${isActive ? 'text-white' : 'text-zinc-500'}`}>{label}</span>
+              </button>
+            );
+          }
+
           return (
             <button
               key={to}
