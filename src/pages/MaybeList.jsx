@@ -7,12 +7,13 @@ import { categoryLabel } from '@/lib/categoryLabel';
 import { money } from '@/lib/currency';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Heart, Star, MapPin, Banknote, Trash2, Calendar, Loader2, Scale } from 'lucide-react';
+import { Heart, Star, MapPin, Banknote, Trash2, Calendar, Loader2, Scale, Share2 } from 'lucide-react';
 import CompareView from '@/components/maybe/CompareView';
 import PageHeader from '@/components/PageHeader';
 import GuestLoginPrompt from '@/components/GuestLoginPrompt';
 import { toast } from '@/components/ui/use-toast';
 import { getGuestMaybes, removeGuestMaybe, mergeGuestMaybes } from '@/lib/guestMaybeList';
+import { shareProfileLink, profileLink } from '@/lib/shareProfileLink';
 
 // Where the list was scrolled — coming back from a profile lands right there
 // instead of at the top of a long list
@@ -75,6 +76,15 @@ export default function MaybeList() {
       setMaybeList(getGuestMaybes());
     }
     setLoading(false);
+  };
+
+  const shareProfile = async (item) => {
+    const result = await shareProfileLink({ id: item.talent_profile_id, stage_name: item.talent_stage_name });
+    if (result === 'copied') {
+      toast({ title: 'Link copied', description: `Paste it anywhere to share ${item.talent_stage_name}'s profile.` });
+    } else if (result === 'failed') {
+      toast({ title: 'Could not copy the link', description: profileLink(item.talent_profile_id), variant: 'destructive' });
+    }
   };
 
   const removeFromList = async (id) => {
@@ -193,6 +203,7 @@ export default function MaybeList() {
                     ) : (
                       <Link to={createPageUrl('BookTalent') + `?talent_id=${item.talent_profile_id}`}><Button size="sm" className="bg-white text-black hover:bg-zinc-100"><Calendar className="w-4 h-4" /></Button></Link>
                     )}
+                    <Button size="sm" variant="outline" onClick={() => shareProfile(item)} className="border-zinc-700 bg-transparent hover:bg-zinc-800" aria-label="Share profile link" title="Share profile link"><Share2 className="w-4 h-4" /></Button>
                   </div>
                 </div>
               </motion.div>
