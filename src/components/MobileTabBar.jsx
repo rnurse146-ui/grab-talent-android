@@ -1,18 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Compass, Calendar, MessageSquare, LayoutDashboard, LogIn, User } from 'lucide-react';
+import { Compass, Users, MessageSquare, LayoutDashboard, LogIn, User } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
 import { trackLocation, getTabLocation } from '@/lib/tabNavigation';
 
 const TABS = [
   { to: '/Dashboard', label: 'Dashboard', Icon: LayoutDashboard },
-  { to: '/Bookings', label: 'Bookings', Icon: Calendar },
-  // Profile: talent land on their own performer profile, everyone else on their profile & settings.
-  // Sits in the middle as the hub, with bookings and messages either side.
-  { to: '/Profile', label: 'Profile', Icon: User },
-  { to: '/Messages', label: 'Messages', Icon: MessageSquare },
   { to: '/Discover', label: 'Discover', Icon: Compass },
+  // Profile: talent land on their own performer profile, everyone else on their profile & settings.
+  // Sits in the middle as the hub, with talent connect and messages either side.
+  { to: '/Profile', label: 'Profile', Icon: User },
+  { to: '/TalentNetwork', label: 'Connect', Icon: Users },
+  { to: '/Messages', label: 'Messages', Icon: MessageSquare },
 ];
 
 export default function MobileTabBar() {
