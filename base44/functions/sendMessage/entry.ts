@@ -65,6 +65,13 @@ export default async function(req) {
     }
     const receiver = await base44.asServiceRole.entities.User.get(receiverId).catch(() => null);
 
+    // Performers are named by their stage name in a chat, not their account
+    // name — and never the generic "User" older messages fell back to.
+    const profiles = await base44.asServiceRole.entities.TalentProfile
+      .filter({ user_id: { $in: [user.id, receiverId] } }, '', 10)
+      .catch(() => []);
+    const stageName = (userId) => (profiles || []).find(p => p.user_id === userId)?.stage_name || '';
+
     // Contact-info block: only shareable once a booking between these two users
     // is confirmed or completed through the platform.
     let bookingVerified = null;
@@ -111,8 +118,8 @@ export default async function(req) {
       conversation_id: conversationId,
       sender_id: user.id,
       receiver_id: receiverId,
-      sender_name: String(user.full_name || 'User'),
-      receiver_name: String(receiver?.full_name || 'User'),
+      sender_name: String(stageName(user.id) || user.full_name || 'User'),
+      receiver_name: String(stageName(receiverId) || receiver?.full_name || 'User'),
       content: content || '🎤 Voice note',
       ...(audioUri ? { audio_uri: audioUri } : {}),
       is_read: false

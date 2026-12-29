@@ -14,6 +14,10 @@ import GuestLoginPrompt from '@/components/GuestLoginPrompt';
 import { toast } from '@/components/ui/use-toast';
 import { getGuestMaybes, removeGuestMaybe, mergeGuestMaybes } from '@/lib/guestMaybeList';
 
+// Where the list was scrolled — coming back from a profile lands right there
+// instead of at the top of a long list
+const SCROLL_KEY = 'gt_maybe_scroll';
+
 export default function MaybeList() {
   const [isGuest, setIsGuest] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
@@ -37,6 +41,22 @@ export default function MaybeList() {
   };
 
   useEffect(() => { loadData(); }, []);
+
+  // Remember the scroll position while browsing the list…
+  useEffect(() => {
+    const remember = () => sessionStorage.setItem(SCROLL_KEY, String(window.scrollY));
+    window.addEventListener('scroll', remember, { passive: true });
+    return () => window.removeEventListener('scroll', remember);
+  }, []);
+
+  // …and put the list back exactly there on the way back
+  useEffect(() => {
+    if (loading) return;
+    const saved = Number(sessionStorage.getItem(SCROLL_KEY) || 0);
+    if (saved <= 0) return;
+    const frame = requestAnimationFrame(() => window.scrollTo(0, saved));
+    return () => cancelAnimationFrame(frame);
+  }, [loading]);
 
   const loadData = async () => {
     let currentUser = null;

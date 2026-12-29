@@ -68,6 +68,8 @@ export default function Messages() {
   const messagesEndRef = useRef(null);
   const activeConvIdRef = useRef(null);
   const userRef = useRef(null);
+  // other user id → their stage name, so a performer never shows as "User"
+  const nameCacheRef = useRef({});
 
   useEffect(() => { loadData(); }, []);
 
@@ -78,6 +80,27 @@ export default function Messages() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  // Display names: a performer is shown by their stage name, which is what
+  // people know them by — older messages only stored a generic "User".
+  const resolveNames = async (convList) => {
+    const ids = [...new Set(convList.map(c => c.otherId).filter(Boolean))];
+    const unknown = ids.filter(id => !(id in nameCacheRef.current));
+    if (unknown.length > 0) {
+      try {
+        const profiles = await base44.entities.TalentProfile.filter({ user_id: { $in: unknown } }, '', 200);
+        (profiles.items || profiles || []).forEach(p => {
+          if (p.user_id) nameCacheRef.current[p.user_id] = p.stage_name || '';
+        });
+      } catch (e) { /* keep the name stored on the message */ }
+      unknown.forEach(id => { if (!(id in nameCacheRef.current)) nameCacheRef.current[id] = ''; });
+    }
+    return convList.map(c => ({
+      ...c,
+      otherName: nameCacheRef.current[c.otherId]
+        || (c.otherName && c.otherName !== 'User' ? c.otherName : 'User')
+    }));
+  };
 
   const buildConversations = useCallback((allMessages, currentUser) => {
     const convMap = {};
@@ -108,7 +131,7 @@ export default function Messages() {
       '-created_date', 200
     );
 
-    const convList = buildConversations(allMessages.items || allMessages || [], currentUser);
+    const convList = await resolveNames(buildConversations(allMessages.items || allMessages || [], currentUser));
     setConversations(convList);
 
     // What each chat partner is — shown beside their name as (Collab)/(Talent)/(Seeker)
@@ -131,14 +154,10 @@ export default function Messages() {
       initialConv = convList.find(c => c.otherId === toUserId);
       if (!initialConv) {
         const newConvId = [currentUser.id, toUserId].sort().join('_');
-        // Resolve the other person's name from their talent profile so a new
-        // chat never opens as "User"
-        let otherName = 'User';
-        try {
-          const profiles = await base44.entities.TalentProfile.filter({ user_id: toUserId }, '', 1);
-          if (profiles.items?.[0]?.stage_name) otherName = profiles.items[0].stage_name;
-        } catch (e) { /* keep fallback */ }
-        initialConv = { id: newConvId, otherId: toUserId, otherName, messages: [], unread: 0, lastMessage: null };
+        // Resolve the other person's stage name so a new chat never opens as "User"
+        initialConv = (await resolveNames([
+          { id: newConvId, otherId: toUserId, otherName: 'User', messages: [], unread: 0, lastMessage: null }
+        ]))[0];
         setConversations(prev => [initialConv, ...prev]);
       }
     }
@@ -159,7 +178,7 @@ export default function Messages() {
         { $or: [{ sender_id: currentUser.id }, { receiver_id: currentUser.id }] },
         '-created_date', 200
       );
-      const convList = buildConversations(allMessages.items || allMessages || [], currentUser);
+      const convList = await resolveNames(buildConversations(allMessages.items || allMessages || [], currentUser));
       setConversations(convList);
       const activeId = activeConvIdRef.current;
       if (activeId) {
