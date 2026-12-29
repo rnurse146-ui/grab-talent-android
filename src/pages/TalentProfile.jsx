@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import GuestLoginPrompt from '@/components/GuestLoginPrompt';
 import { categoryLabel } from '@/lib/categoryLabel';
 import { money } from '@/lib/currency';
+import { socialHref } from '@/lib/socialLinks';
 import { useAuth } from '@/lib/AuthContext';
 import { motion } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
@@ -98,14 +99,7 @@ export default function TalentProfile() {
     { key: 'facebook', url: profile.social_links?.facebook, Icon: Facebook },
     { key: 'youtube', url: profile.social_links?.youtube, Icon: Youtube },
     { key: 'website', url: profile.social_links?.website, Icon: Globe },
-  ].map(s => {
-    const raw = (s.url || '').trim().replace(/^@/, '');
-    if (!raw) return { ...s, href: '' };
-    if (/^https?:\/\//i.test(raw)) return { ...s, href: raw };
-    if (s.key === 'website') return { ...s, href: `https://${raw}` };
-    if (s.key === 'facebook') return { ...s, href: `https://facebook.com/${raw}` };
-    return { ...s, href: `https://${s.key}.com/${s.key === 'tiktok' ? '@' : ''}${raw}` };
-  });
+  ].map(s => ({ ...s, href: socialHref(s.key, s.url) }));
   const hasSocial = socialLinks.some(s => s.href);
 
   return (
