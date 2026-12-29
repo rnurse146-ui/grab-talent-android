@@ -43,11 +43,15 @@ const EMPTY_FILTERS = {
 
 export default function Discover() {
   // Session deck memory: coming back to Discover from a talent profile (or any
-  // other detour) resumes the deck where it was left, instead of restarting the
-  // "what are you looking for" wizard. The wizard only opens a fresh search.
-  const savedDeck = (() => {
-    try { return JSON.parse(sessionStorage.getItem('gt_discover_state') || 'null'); } catch { return null; }
-  })();
+  // other detour) resumes the deck on the very same card, instead of restarting
+  // the "what are you looking for" wizard. Read once per mount so the deck's own
+  // saving can't overwrite it before the deck is rebuilt.
+  const savedDeckRef = useRef(undefined);
+  if (savedDeckRef.current === undefined) {
+    try { savedDeckRef.current = JSON.parse(sessionStorage.getItem('gt_discover_state') || 'null'); }
+    catch { savedDeckRef.current = null; }
+  }
+  const savedDeck = savedDeckRef.current;
   const resume = savedDeck?.done ? savedDeck : null;
   const resumeTalentIdRef = useRef(resume?.currentTalentId || null);
   // Members hidden by a block in either direction never reach the deck
@@ -143,10 +147,23 @@ export default function Discover() {
     setUser(currentUser);
     setSwipedIds(swipedSet);
     const deck = await loadTalents(swipedSet, undefined, currentUser?.preferred_city || '');
-    // Resume the deck where the user left off (e.g. back from a talent profile)
-    if (resumeTalentIdRef.current && Array.isArray(deck)) {
-      const idx = deck.findIndex(t => t.id === resumeTalentIdRef.current);
-      if (idx >= 0) setCurrentIndex(idx);
+    // Resume the deck exactly where the user left off (e.g. back from a talent
+    // profile): same order of performers, same card on screen. Any performer
+    // added since the deck was saved joins the end.
+    if (Array.isArray(deck)) {
+      const savedIds = resume?.deckIds || [];
+      let finalDeck = deck;
+      if (savedIds.length > 0) {
+        const byId = new Map(deck.map(t => [t.id, t]));
+        const seen = new Set(savedIds);
+        finalDeck = [
+          ...savedIds.map(id => byId.get(id)).filter(Boolean),
+          ...deck.filter(t => !seen.has(t.id))
+        ];
+        setTalents(finalDeck);
+      }
+      const idx = finalDeck.findIndex(t => t.id === resumeTalentIdRef.current);
+      if (idx > 0) setCurrentIndex(idx);
       resumeTalentIdRef.current = null;
     }
   };
@@ -399,15 +416,21 @@ export default function Discover() {
 
   const currentTalent = talents[currentIndex];
 
-  // Keep deck progress in this tab's session so returning from a profile
-  // picks up mid-deck instead of restarting the intro wizard
-  useEffect(() => {
+  // Keep deck progress in this tab's session so returning from a profile picks
+  // up on the same card, in the same order, instead of restarting the intro
+  // wizard or re-ranking the deck
+  const persistDeck = (talentId) => {
     sessionStorage.setItem('gt_discover_state', JSON.stringify({
       done: !showWelcome,
       filters,
       eventDate,
-      currentTalentId: talents[currentIndex]?.id || null
+      currentTalentId: talentId || talents[currentIndex]?.id || null,
+      deckIds: talents.map(t => t.id)
     }));
+  };
+
+  useEffect(() => {
+    persistDeck();
   }, [showWelcome, filters, eventDate, currentIndex, talents]);
 
   const applyFilters = () => {
@@ -1093,7 +1116,7 @@ export default function Discover() {
                       <Link
                         to={`/TalentProfile?id=${currentTalent.id}${eventDate ? '&event_date=' + eventDate : ''}`}
                         state={{ fromDeck: true }}
-                        onClick={e => e.stopPropagation()}
+                        onClick={e => { e.stopPropagation(); persistDeck(currentTalent.id); }}
                         className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-black bg-white hover:bg-zinc-200 rounded-full px-5 py-2.5 shadow-lg transition-colors"
                       >
                         <User className="w-4 h-4" /> View full profile
