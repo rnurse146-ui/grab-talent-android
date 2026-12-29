@@ -16,6 +16,8 @@ import { isVideoUrl, isAudioUrl, isImageUrl } from '@/lib/mediaType';
 import AvailabilityMiniCalendar from '@/components/talent/AvailabilityMiniCalendar';
 import AvailabilityManager from '@/components/talent/AvailabilityManager';
 import ShareProfile from '@/components/talent/ShareProfile';
+import ProfileBookings from '@/components/talent/ProfileBookings';
+import ProfileVisibilityToggle from '@/components/talent/ProfileVisibilityToggle';
 import JunkFolderReminder from '@/components/talent/JunkFolderReminder';
 import MediaViewer from '@/components/talent/MediaViewer';
 import PageHeader from '@/components/PageHeader';
@@ -240,6 +242,14 @@ export default function TalentProfile() {
         </div>
 
         {isOwner && (<ShareProfile profile={profile} />)}
+
+        {/* Owner only: whether they're visible to seekers (toggle on/off) and their bookings */}
+        {isOwner && (
+          <div className="mb-10 space-y-6">
+            <ProfileVisibilityToggle profile={profile} onUpdated={setProfile} />
+            <ProfileBookings profile={profile} />
+          </div>
+        )}
 
         {profile.bio && (<div className="mb-10"><h2 className="text-xl font-semibold mb-4">About</h2><p className="text-slate-300 whitespace-pre-line selectable-text">{profile.bio}</p></div>)}
 
