@@ -132,7 +132,7 @@ export default function SeekerDashboard({ user, recentBookings, maybeList }) {
             </div>
             <div className="space-y-3">
               {maybeList.slice(0, 4).map((item) => (
-                <Link key={item.id} to={createPageUrl('TalentProfile') + `?id=${item.talent_profile_id}`}>
+                <Link key={item.id} to={createPageUrl('TalentProfile') + `?id=${item.talent_profile_id}`} state={{ backTo: '/Dashboard' }}>
                   <div className="flex items-center gap-3 hover:bg-zinc-800/50 rounded-lg p-1 transition-colors">
                     <div className="w-10 h-10 rounded-full bg-zinc-800 overflow-hidden shrink-0">
                       {item.talent_photo ? <img src={item.talent_photo} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center"><Users className="w-4 h-4 text-zinc-600" /></div>}

@@ -81,7 +81,7 @@ export default function CompareView({ items, onExit, isGuest, onLoginPrompt, onD
             </div>
 
             <div className="p-4 pt-0 flex gap-2">
-              <Link to={createPageUrl('TalentProfile') + `?id=${item.talent_profile_id}`} className="flex-1">
+              <Link to={createPageUrl('TalentProfile') + `?id=${item.talent_profile_id}`} state={{ backTo: '/MaybeList' }} className="flex-1">
                 <Button variant="outline" size="sm" className="w-full border-zinc-700 bg-transparent hover:bg-zinc-800">View Profile</Button>
               </Link>
               {isGuest ? (

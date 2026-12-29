@@ -21,6 +21,7 @@ import PageHeader from '@/components/PageHeader';
 import Logo from '@/components/Logo';
 import SafetyMenu from '@/components/safety/SafetyMenu';
 import { getHiddenUserIds } from '@/lib/safety';
+import { getBrowseOrigin } from '@/lib/browseOrigin';
 import { Ban } from 'lucide-react';
 
 export default function TalentProfile() {
@@ -43,6 +44,14 @@ export default function TalentProfile() {
   const [user, setUser] = useState(null);
   const [isOwner, setIsOwner] = useState(false);
   const [loading, setLoading] = useState(true);
+
+  // Back returns to the page the visitor was browsing talent on (Maybe List,
+  // Discover, the A–Z list) — not to a chat they hopped through on the way.
+  const browseBack = location.state?.backTo || getBrowseOrigin();
+  const goBack = () => {
+    if (browseBack && !isOwner) navigate(browseBack, { replace: true });
+    else navigate(-1);
+  };
   const [viewerIndex, setViewerIndex] = useState(null);
   // Hidden because of a block in either direction — the profile is unavailable
   const [blocked, setBlocked] = useState(false);
@@ -102,7 +111,7 @@ export default function TalentProfile() {
   return (
     <div className="min-h-screen bg-black text-white">
       <div className="flex items-center justify-between px-6 pb-4 pt-[calc(env(safe-area-inset-top)+1rem)] border-b border-zinc-800 bg-black sticky top-0 md:top-14 z-10">
-        <Button variant="outline" onClick={() => navigate(-1)} className="bg-white/10 border-white/30 text-white hover:bg-white/20 font-semibold"><ChevronLeft className="w-4 h-4 mr-1" />{deckBack || 'Back'}</Button>
+        <Button variant="outline" onClick={goBack} className="bg-white/10 border-white/30 text-white hover:bg-white/20 font-semibold"><ChevronLeft className="w-4 h-4 mr-1" />{deckBack || 'Back'}</Button>
         <Link to={isGuest ? '/' : createPageUrl('Dashboard')}><Logo className="h-12 w-auto" variant="light" /></Link>
         {isOwner ? (<Link to={createPageUrl('TalentSetup') + '?edit=true'}><Button size="sm" className="bg-white text-black hover:bg-zinc-100">Edit Profile</Button></Link>) : (<div className="w-20" />)}
       </div>

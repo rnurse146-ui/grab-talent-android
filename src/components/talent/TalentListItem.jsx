@@ -20,6 +20,7 @@ export default function TalentListItem({ profile, eventDate = '' }) {
   return (
     <Link
       to={createPageUrl('TalentProfile') + `?id=${profile.id}${eventDate ? '&event_date=' + eventDate : ''}`}
+      state={{ backTo: '/TalentList' }}
       className="flex items-center gap-3 px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-zinc-600 transition-colors"
     >
       <div className="w-14 h-14 rounded-lg overflow-hidden bg-zinc-800 shrink-0">

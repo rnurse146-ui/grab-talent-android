@@ -337,7 +337,7 @@ export default function BookingDetails() {
 
 
           {isSeeker && (
-            <Link to={createPageUrl('TalentProfile') + `?id=${booking.talent_profile_id}`}>
+            <Link to={createPageUrl('TalentProfile') + `?id=${booking.talent_profile_id}`} state={{ backTo: createPageUrl('BookingDetails') + `?id=${booking.id}` }}>
               <Button variant="ghost" className="w-full text-zinc-400 hover:text-white">
                 View Talent Profile
               </Button>

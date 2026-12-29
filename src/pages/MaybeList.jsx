@@ -187,7 +187,7 @@ export default function MaybeList() {
                     {item.talent_rating && (<Badge variant="secondary" className="bg-zinc-800 text-zinc-300 text-xs"><Star className="w-3 h-3 mr-1" />{item.talent_rating.toFixed(1)}</Badge>)}
                   </div>
                   <div className="flex gap-2">
-                    <Link to={createPageUrl('TalentProfile') + `?id=${item.talent_profile_id}`} className="flex-1"><Button variant="outline" size="sm" className="w-full border-zinc-700 bg-transparent hover:bg-zinc-800">View Profile</Button></Link>
+                    <Link to={createPageUrl('TalentProfile') + `?id=${item.talent_profile_id}`} state={{ backTo: '/MaybeList' }} className="flex-1"><Button variant="outline" size="sm" className="w-full border-zinc-700 bg-transparent hover:bg-zinc-800">View Profile</Button></Link>
                     {isGuest ? (
                       <Button size="sm" onClick={() => setShowLoginPrompt(true)} className="bg-white text-black hover:bg-zinc-100" aria-label="Book talent"><Calendar className="w-4 h-4" /></Button>
                     ) : (
