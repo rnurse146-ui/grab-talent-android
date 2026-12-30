@@ -10,7 +10,7 @@ import { base44 } from '@/api/base44Client';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Star, MapPin, Banknote, CheckCircle2, Clock, Calendar, ChevronLeft, MessageSquare, Image, Loader2, Award, Eye, Pencil, Instagram, Facebook, Youtube, Globe, Music, Play, Compass, Handshake, Zap } from 'lucide-react';
+import { Star, MapPin, Banknote, CheckCircle2, Clock, Calendar, ChevronLeft, ChevronRight, MessageSquare, Image, Loader2, Award, Eye, Pencil, Instagram, Facebook, Youtube, Globe, Music, Play, Compass, Handshake, Zap, Settings as SettingsIcon } from 'lucide-react';
 import TikTokIcon from '@/components/TikTokIcon';
 import { isVideoUrl, isAudioUrl, isImageUrl } from '@/lib/mediaType';
 import AvailabilityMiniCalendar from '@/components/talent/AvailabilityMiniCalendar';
@@ -23,6 +23,7 @@ import MediaViewer from '@/components/talent/MediaViewer';
 import PageHeader from '@/components/PageHeader';
 import Logo from '@/components/Logo';
 import SafetyMenu from '@/components/safety/SafetyMenu';
+import { SettingsGear, LogoutButton } from '@/components/HeaderActions';
 import { getHiddenUserIds } from '@/lib/safety';
 import { getBrowseOrigin } from '@/lib/browseOrigin';
 import { Ban } from 'lucide-react';
@@ -106,10 +107,16 @@ export default function TalentProfile() {
 
   return (
     <div className="min-h-screen bg-black text-white">
-      <div className="flex items-center justify-between px-6 pb-4 pt-[calc(env(safe-area-inset-top)+1rem)] border-b border-zinc-800 bg-black sticky top-0 md:top-14 z-10">
-        <Button variant="outline" onClick={goBack} className="bg-white/10 border-white/30 text-white hover:bg-white/20 font-semibold"><ChevronLeft className="w-4 h-4 mr-1" />{deckBack || 'Back'}</Button>
+      <div className="flex items-center justify-between gap-2 px-4 sm:px-6 pb-4 pt-[calc(env(safe-area-inset-top)+1rem)] border-b border-zinc-800 bg-black sticky top-0 md:top-14 z-10">
+        <div className="flex items-center gap-1">
+          <LogoutButton />
+          <Button variant="outline" onClick={goBack} className="bg-white/10 border-white/30 text-white hover:bg-white/20 font-semibold px-2"><ChevronLeft className="w-4 h-4 mr-1" />{deckBack || 'Back'}</Button>
+        </div>
         <Link to={isGuest ? '/' : createPageUrl('Dashboard')}><Logo className="h-12 w-auto" variant="light" /></Link>
-        {isOwner ? (<Link to={createPageUrl('TalentSetup') + '?edit=true'}><Button size="sm" className="bg-white text-black hover:bg-zinc-100">Edit Profile</Button></Link>) : (<div className="w-20" />)}
+        <div className="flex items-center gap-1">
+          <SettingsGear />
+          {isOwner && (<Link to={createPageUrl('TalentSetup') + '?edit=true'}><Button size="sm" className="bg-white text-black hover:bg-zinc-100">Edit</Button></Link>)}
+        </div>
       </div>
 
       {isOwner && (
@@ -249,6 +256,23 @@ export default function TalentProfile() {
             <ProfileVisibilityToggle profile={profile} onUpdated={setProfile} />
             <ProfileBookings profile={profile} />
           </div>
+        )}
+
+        {/* Straight through to the settings page from the profile */}
+        {user && (
+          <Link
+            to={createPageUrl('Settings')}
+            className="flex items-center gap-3 mb-10 bg-zinc-900 border border-zinc-700 rounded-2xl p-4 hover:bg-zinc-800/70 transition-colors"
+          >
+            <div className="w-10 h-10 rounded-xl bg-zinc-800 flex items-center justify-center shrink-0">
+              <SettingsIcon className="w-5 h-5 text-zinc-300" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="font-semibold">Settings</p>
+              <p className="text-sm text-zinc-400">Account, notifications, privacy and sign out</p>
+            </div>
+            <ChevronRight className="w-5 h-5 text-zinc-500 shrink-0" />
+          </Link>
         )}
 
         {profile.bio && (<div className="mb-10"><h2 className="text-xl font-semibold mb-4">About</h2><p className="text-slate-300 whitespace-pre-line selectable-text">{profile.bio}</p></div>)}

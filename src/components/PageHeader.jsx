@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { ChevronLeft, LayoutDashboard } from 'lucide-react';
 import Logo from '@/components/Logo';
 import NotificationBell from '@/components/NotificationBell';
+import { SettingsGear, LogoutButton } from '@/components/HeaderActions';
 
 export default function PageHeader({ backTo, backLabel = "Back", showBack = true }) {
   const navigate = useNavigate();
@@ -19,25 +20,27 @@ export default function PageHeader({ backTo, backLabel = "Back", showBack = true
   };
 
   return (
-    <div className="flex items-center justify-between px-6 pb-4 pt-[calc(env(safe-area-inset-top)+1rem)] border-b border-zinc-800 bg-black sticky top-0 md:top-14 z-10">
-      {showBack ? (
-        <Button variant="ghost" size="sm" className="text-zinc-400 hover:text-white" onClick={handleBack}>
-          <ChevronLeft className="w-4 h-4 mr-1" />{backLabel}
-        </Button>
-      ) : (
-        <div className="w-20 md:w-44" />
-      )}
+    <div className="flex items-center justify-between gap-2 px-4 sm:px-6 pb-4 pt-[calc(env(safe-area-inset-top)+1rem)] border-b border-zinc-800 bg-black sticky top-0 md:top-14 z-10">
+      <div className="flex items-center gap-1 w-32 md:w-56">
+        <LogoutButton />
+        {showBack ? (
+          <Button variant="ghost" size="sm" className="text-zinc-400 hover:text-white px-2" onClick={handleBack}>
+            <ChevronLeft className="w-4 h-4 mr-1" />{backLabel}
+          </Button>
+        ) : null}
+      </div>
       <Link to="/Dashboard" aria-label="Go to Dashboard">
         <Logo className="h-12 w-auto" variant="light" />
       </Link>
-      <div className="w-20 md:w-44 flex items-center justify-end gap-1">
-        <Button asChild variant="ghost" size="sm" className="text-zinc-400 hover:text-white" aria-label="Dashboard">
+      <div className="w-32 md:w-56 flex items-center justify-end gap-1">
+        <Button asChild variant="ghost" size="sm" className="text-zinc-400 hover:text-white hidden sm:inline-flex" aria-label="Dashboard">
           <Link to="/Dashboard" className="flex items-center gap-1.5">
             <LayoutDashboard className="w-4 h-4" />
-            <span className="hidden sm:inline text-xs">Dashboard</span>
+            <span className="text-xs">Dashboard</span>
           </Link>
         </Button>
         <NotificationBell />
+        <SettingsGear />
       </div>
     </div>
   );

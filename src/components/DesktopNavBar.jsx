@@ -4,6 +4,7 @@ import { Compass, Calendar, MessageSquare, Settings as SettingsIcon, LayoutDashb
 import { useAuth } from '@/lib/AuthContext';
 import { resolveTab } from '@/lib/tabNavigation';
 import Logo from '@/components/Logo';
+import { LogoutButton } from '@/components/HeaderActions';
 
 const TABS = [
   { to: '/Dashboard', label: 'Dashboard', Icon: LayoutDashboard },
@@ -63,6 +64,9 @@ export default function DesktopNavBar() {
           </Link>
         );
       })}
+      <div className="ml-auto flex items-center">
+        <LogoutButton />
+      </div>
     </nav>
   );
 }

@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { ChevronLeft, ChevronRight, Loader2, Save, Calendar, Info } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, startOfWeek, endOfWeek, isSameMonth, isSameDay, isToday, isPast, addMonths, subMonths } from 'date-fns';
 import Logo from '@/components/Logo';
+import { SettingsGear, LogoutButton } from '@/components/HeaderActions';
 
 const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -126,21 +127,27 @@ export default function TalentAvailability() {
     <div className="min-h-screen bg-slate-950 text-white">
       {/* Nav */}
       <div className="flex items-center justify-between px-6 pb-4 pt-[calc(env(safe-area-inset-top)+1rem)] border-b border-slate-800 sticky top-0 md:top-14 z-10 bg-slate-950/90 backdrop-blur-sm">
-        <Link to={createPageUrl('Dashboard')}>
-          <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white">
-            <ChevronLeft className="w-4 h-4 mr-1" />Back
-          </Button>
-        </Link>
+        <div className="flex items-center gap-1">
+          <LogoutButton />
+          <Link to={createPageUrl('Dashboard')}>
+            <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white px-2">
+              <ChevronLeft className="w-4 h-4 mr-1" />Back
+            </Button>
+          </Link>
+        </div>
         <Logo className="h-8 w-auto" />
-        <Button
-          onClick={save}
-          disabled={saving}
-          className={saved ? 'bg-green-600 hover:bg-green-500' : 'bg-purple-600 hover:bg-purple-500'}
-          size="sm"
-        >
-          {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
-          {saved ? 'Saved!' : 'Save'}
-        </Button>
+        <div className="flex items-center gap-1">
+          <SettingsGear />
+          <Button
+            onClick={save}
+            disabled={saving}
+            className={saved ? 'bg-green-600 hover:bg-green-500' : 'bg-purple-600 hover:bg-purple-500'}
+            size="sm"
+          >
+            {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
+            {saved ? 'Saved!' : 'Save'}
+          </Button>
+        </div>
       </div>
 
       <div className="max-w-2xl mx-auto px-4 py-8">

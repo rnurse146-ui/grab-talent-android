@@ -4,6 +4,7 @@ import { AnimatePresence } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
 import { ArrowLeft, Loader2, X, Handshake, SlidersHorizontal, MessageSquare, Users, Eye } from 'lucide-react';
 import Logo from '@/components/Logo';
+import { SettingsGear, LogoutButton } from '@/components/HeaderActions';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
 import { cityMatches, normalizeCity } from '@/lib/cityMatch';
@@ -187,6 +188,7 @@ export default function TalentNetwork() {
     <div className="min-h-[100dvh] bg-black text-white pb-28 md:pb-10">
       <div className="flex items-center justify-between px-6 pb-4 pt-[calc(env(safe-area-inset-top)+1rem)] border-b border-zinc-800 bg-black sticky top-0 md:top-14 z-10">
         <div className="flex items-center gap-2">
+          <LogoutButton />
           <button
             onClick={() => navigate(-1)}
             aria-label="Back"
@@ -200,22 +202,23 @@ export default function TalentNetwork() {
         </div>
         <div className="flex items-center gap-2">
           <Link to="/Messages">
-            <Button variant="outline" className="h-11 text-base border-zinc-700 bg-transparent">
-              <MessageSquare className="w-5 h-5 mr-2" />Chats
+            <Button variant="outline" className="h-11 text-base border-zinc-700 bg-transparent px-3 sm:px-4">
+              <MessageSquare className="w-5 h-5 sm:mr-2" /><span className="hidden sm:inline">Chats</span>
             </Button>
           </Link>
           {profile?.network_open && started && (
             <Button
               variant="outline"
               onClick={() => setShowFilters(v => !v)}
-              className={`h-11 text-base bg-transparent ${filterCount > 0 ? 'border-purple-500' : 'border-zinc-700'}`}
+              className={`h-11 text-base bg-transparent px-3 sm:px-4 ${filterCount > 0 ? 'border-purple-500' : 'border-zinc-700'}`}
             >
-              <SlidersHorizontal className="w-5 h-5 mr-2" />Filters
+              <SlidersHorizontal className="w-5 h-5 sm:mr-2" /><span className="hidden sm:inline">Filters</span>
               {filterCount > 0 && (
                 <span className="ml-1 bg-purple-500 text-white text-xs font-bold px-1.5 rounded-full">{filterCount}</span>
               )}
             </Button>
           )}
+          <SettingsGear />
         </div>
       </div>
 

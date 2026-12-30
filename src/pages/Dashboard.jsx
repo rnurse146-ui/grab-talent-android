@@ -9,6 +9,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import SeekerDashboard from '@/components/dashboard/SeekerDashboard';
 import TalentDashboard from '@/components/dashboard/TalentDashboard';
 import NotificationBell from '@/components/NotificationBell';
+import { SettingsGear } from '@/components/HeaderActions';
 import GuestTalentDashboard from '@/components/dashboard/GuestTalentDashboard';
 import GuestLoginPrompt from '@/components/GuestLoginPrompt';
 import GuestWelcomePopup, { GUEST_WELCOME_KEY } from '@/components/GuestWelcomePopup';
@@ -169,8 +170,9 @@ export default function Dashboard() {
       {/* Top Nav */}
       <div className="border-b border-slate-800 bg-black/90 backdrop-blur-sm sticky top-0 md:top-14 z-10 safe-top">
         <div className="max-w-6xl mx-auto px-6 py-4 flex flex-col items-center gap-4 relative">
-          <div className="absolute right-6 top-4">
+          <div className="absolute right-6 top-4 flex items-center gap-1">
             <NotificationBell />
+            <SettingsGear />
           </div>
           <div className="absolute left-6 top-4">
             <DropdownMenu>

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import Logo from '@/components/Logo';
+import { SettingsGear, LogoutButton } from '@/components/HeaderActions';
 import DeckVideo from '@/components/DeckVideo';
 import GuestLoginPrompt from '@/components/GuestLoginPrompt';
 import { useAuth } from '@/lib/AuthContext';
@@ -734,6 +735,7 @@ export default function Discover() {
       <div className="min-h-[100dvh] pb-28 text-white">
       <div className="flex items-center justify-between px-6 pb-4 pt-[calc(env(safe-area-inset-top)+1rem)] border-b border-zinc-800 bg-black sticky top-0 md:top-14 z-10">
         <div className="flex items-center gap-2">
+          <LogoutButton />
           {!isTabRootView && (
             <button
               onClick={() => navigate(-1)}
@@ -750,7 +752,7 @@ export default function Discover() {
         <div className="flex items-center gap-2">
           <Link to={createPageUrl('MaybeList')}>
             <Button size="sm" className="bg-green-500 hover:bg-green-400 text-black font-bold relative">
-              <Heart className="w-4 h-4 mr-1 fill-black" />Maybe List
+              <Heart className="w-4 h-4 sm:mr-1 fill-black" /><span className="hidden sm:inline">Maybe List</span>
               {maybeCount > 0 && (
                 <span className="ml-1 bg-black text-green-400 text-xs font-bold px-1.5 py-0.5 rounded-full min-w-5">{maybeCount}</span>
               )}
@@ -762,11 +764,12 @@ export default function Discover() {
             </Button>
           )}
           <Button variant="outline" size="sm" onClick={() => setShowFilters(!showFilters)} className={`relative bg-transparent ${activeFilterCount > 0 ? 'border-purple-500' : 'border-zinc-700'}`}>
-            <Filter className="w-4 h-4 mr-2" />Filters
+            <Filter className="w-4 h-4 sm:mr-2" /><span className="hidden sm:inline">Filters</span>
             {activeFilterCount > 0 && (
               <span className="absolute -top-2 -right-2 bg-purple-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">{activeFilterCount}</span>
             )}
           </Button>
+          <SettingsGear />
         </div>
       </div>
 
