@@ -4,6 +4,7 @@ import GuestLoginPrompt from '@/components/GuestLoginPrompt';
 import { categoryLabel } from '@/lib/categoryLabel';
 import { money } from '@/lib/currency';
 import { socialHref } from '@/lib/socialLinks';
+import { equipmentOption } from '@/lib/equipment';
 import { useAuth } from '@/lib/AuthContext';
 import { motion } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
@@ -20,7 +21,6 @@ import ProfileBookings from '@/components/talent/ProfileBookings';
 import ProfileVisibilityToggle from '@/components/talent/ProfileVisibilityToggle';
 import JunkFolderReminder from '@/components/talent/JunkFolderReminder';
 import MediaViewer from '@/components/talent/MediaViewer';
-import PageHeader from '@/components/PageHeader';
 import Logo from '@/components/Logo';
 import SafetyMenu from '@/components/safety/SafetyMenu';
 import { SettingsGear, LogoutButton } from '@/components/HeaderActions';
@@ -277,6 +277,18 @@ export default function TalentProfile() {
         )}
 
         {profile.bio && (<div className="mb-10"><h2 className="text-xl font-semibold mb-4">About</h2><p className="text-slate-300 whitespace-pre-line selectable-text">{profile.bio}</p></div>)}
+
+        {profile.equipment_provided?.length > 0 && (
+          <div className="mb-10">
+            <h2 className="text-xl font-semibold mb-4 flex items-center gap-2"><Zap className="w-5 h-5 text-orange-400" />What they bring</h2>
+            <div className="flex flex-wrap gap-2">
+              {profile.equipment_provided.map((item) => {
+                const eq = equipmentOption(item);
+                return (<Badge key={item} variant="secondary" className="bg-slate-800 text-slate-200">{eq.icon} {eq.label}</Badge>);
+              })}
+            </div>
+          </div>
+        )}
 
         <div className="mb-10">
           <h2 className="text-xl font-semibold mb-4 flex items-center gap-2"><Calendar className="w-5 h-5 text-purple-400" />Availability</h2>

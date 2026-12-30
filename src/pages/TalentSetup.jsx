@@ -7,13 +7,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { ChevronRight, ChevronLeft, Camera, Upload, Music, Star, Banknote, Check, X, Loader2, Zap, Share2, Eye, Video, Sparkles } from 'lucide-react';
+import { ChevronRight, ChevronLeft, Camera, Upload, Music, Star, Banknote, Check, X, Loader2, Zap, Share2, Eye, Video, Sparkles, Calendar } from 'lucide-react';
 import Logo from '@/components/Logo';
 import MobileSheetSelect from '@/components/MobileSheetSelect';
 import CameraCapture from '@/components/CameraCapture';
 import { isVideoUrl, isAudioUrl, isImageUrl } from '@/lib/mediaType';
 import { CURRENCIES, currencySymbol, money } from '@/lib/currency';
 import { MUSIC_GENRES, isMusicAct } from '@/lib/musicGenres';
+import { EQUIPMENT_OPTIONS } from '@/lib/equipment';
 
 // Downscale large photos before upload — keeps setup uploads fast on mobile data
 function compressImage(file) {
@@ -384,14 +385,7 @@ export default function TalentSetup() {
                   <Label className="text-slate-400">Equipment You Provide</Label>
                   <p className="text-xs text-slate-500 mt-1 mb-3">Let bookers know what you bring to the event</p>
                   <div className="flex flex-wrap gap-2">
-                    {[
-                      { value: 'sound_system', label: '🔊 Sound System' },
-                      { value: 'lighting', label: '💡 Lighting' },
-                      { value: 'microphones', label: '🎤 Microphones' },
-                      { value: 'back_lights', label: '🔦 Back Lights' },
-                      { value: 'fog_machine', label: '🌫️ Fog Machine' },
-                      { value: 'stage', label: '🎪 Stage' },
-                    ].map(eq => {
+                    {EQUIPMENT_OPTIONS.map(eq => {
                       const active = formData.equipment_provided.includes(eq.value);
                       return (
                         <button
@@ -558,7 +552,7 @@ export default function TalentSetup() {
                 <div><Label className="text-slate-400">YouTube</Label><Input value={formData.social_links.youtube} onChange={(e) => setFormData({ ...formData, social_links: { ...formData.social_links, youtube: e.target.value } })} placeholder="youtube.com/@yourchannel" className="bg-slate-900 border-slate-800 h-12 mt-2" /></div>
                 <div><Label className="text-slate-400">Website</Label><Input value={formData.social_links.website} onChange={(e) => setFormData({ ...formData, social_links: { ...formData.social_links, website: e.target.value } })} placeholder="yourdomain.com" className="bg-slate-900 border-slate-800 h-12 mt-2" /></div>
               </div>
-              <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 text-sm text-slate-400"><p className="flex items-center gap-2"><Share2 className="w-4 h-4 text-blue-400 shrink-0" />After saving, you'll get a shareable link to your Grab Talent profile — post it on your socials to show you're available for work.</p></div>
+              <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 text-sm text-slate-400 space-y-2"><p className="flex items-center gap-2"><Share2 className="w-4 h-4 text-blue-400 shrink-0" />After saving, you'll get a shareable link to your Grab Talent profile — post it on your socials to show you're available for work.</p><p className="flex items-center gap-2"><Calendar className="w-4 h-4 text-purple-400 shrink-0" />You'll land on your profile, where you can block out dates you're unavailable.</p></div>
               <div className="flex gap-3 pt-4"><Button variant="outline" onClick={() => setStep(4)} className="flex-1 bg-transparent border-slate-700"><ChevronLeft className="w-4 h-4 mr-2" />Back</Button><Button onClick={handleSubmit} disabled={loading} className="flex-1 bg-gradient-to-r from-orange-600 via-pink-600 to-purple-600">{loading ? 'Saving...' : existingProfile ? 'Save Changes' : 'Create Profile'}</Button></div>
             </motion.div>
           )}
