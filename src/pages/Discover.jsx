@@ -7,6 +7,7 @@ import { isImageUrl } from '@/lib/mediaType';
 import { TALENT_CATEGORIES } from '@/lib/talentCategories';
 import { MUSIC_GENRES } from '@/lib/musicGenres';
 import DiscoverFilters from '@/components/discover/DiscoverFilters';
+import { parseSearchQuery, scoreTalentMatch } from '@/lib/discoverySearch';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -192,21 +193,16 @@ export default function Discover() {
     let localIds = new Set();
     let filtered = visibleTalents.filter(t => !maybeIdsRef.current.has(t.id));
 
-    // Plain-words search — "disco band", "house DJ Manchester" — matched against
-    // the act's name, genres, specialties, bio, city and category names.
+    // Plain-words search — "disco/house music type bands" — split into real
+    // terms and scored, so the closest acts come first and a near miss (a funk
+    // band when nobody plays disco) still shows rather than an empty deck.
+    let searchScores = null;
     if (filters.search?.trim()) {
-      const terms = filters.search.toLowerCase().split(/\s+/).filter(Boolean);
-      filtered = filtered.filter(t => {
-        const haystack = [
-          t.stage_name,
-          t.bio,
-          t.location_city,
-          ...(t.genres || []),
-          ...(t.specialties || []),
-          ...(t.talent_categories?.length ? t.talent_categories : [t.talent_category]).map(c => categoryLabel(c)),
-        ].filter(Boolean).join(' ').toLowerCase();
-        return terms.every(term => haystack.includes(term));
-      });
+      const terms = parseSearchQuery(filters.search);
+      searchScores = new Map();
+      filtered.forEach(t => searchScores.set(t.id, scoreTalentMatch(t, terms)));
+      const matched = filtered.filter(t => searchScores.get(t.id) > 0);
+      if (matched.length > 0) filtered = matched;
     }
 
     if (filters.categories.length > 0) {
@@ -306,6 +302,11 @@ export default function Discover() {
       ? Math.ceil((new Date(activeDate + 'T12:00:00') - new Date(new Date().toDateString())) / (1000 * 60 * 60 * 24))
       : null;
     filtered = rankTalents(filtered, { eventCity, daysUntilEvent: daysUntil, topIds: [...localIds] });
+
+    // A search decides the order: closest match first, quality ranking settles ties
+    if (searchScores) {
+      filtered = [...filtered].sort((a, b) => (searchScores.get(b.id) || 0) - (searchScores.get(a.id) || 0));
+    }
 
     // Ticked "last minute": only performers open to short-notice bookings are shown
     if (filters.lastMinuteOnly) {
