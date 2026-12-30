@@ -13,7 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { 
   X, Heart, Star, MapPin, Banknote, CheckCircle2,
-  Filter, ChevronRight, Loader2, Calendar, User, Zap, Undo2, Car, ArrowLeft
+  Filter, ChevronRight, Loader2, Calendar, User, Zap, Undo2, Car, ArrowLeft, SearchX
 } from 'lucide-react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import Logo from '@/components/Logo';
@@ -88,6 +88,8 @@ export default function Discover() {
   // Talent on the Maybe List stays out of every deck load, city search included
   const maybeIdsRef = useRef(new Set());
   const [travelInfo, setTravelInfo] = useState(null);
+  // Set when a search found nothing: the deck then shows the closest acts instead
+  const [searchFallback, setSearchFallback] = useState(null);
 
   const [filtersState, setFilters] = useState({
     search: '',
@@ -202,7 +204,15 @@ export default function Discover() {
       searchScores = new Map();
       filtered.forEach(t => searchScores.set(t.id, scoreTalentMatch(t, terms)));
       const matched = filtered.filter(t => searchScores.get(t.id) > 0);
-      if (matched.length > 0) filtered = matched;
+      if (matched.length > 0) {
+        filtered = matched;
+        setSearchFallback(null);
+      } else {
+        // Nothing matched: say so and still show the closest acts the ranking finds
+        setSearchFallback(filters.search.trim());
+      }
+    } else {
+      setSearchFallback(null);
     }
 
     if (filters.categories.length > 0) {
@@ -883,6 +893,16 @@ export default function Discover() {
             {travelInfo.fallback
               ? `No talent based in ${travelInfo.city} right now — showing ${travelInfo.count} performer${travelInfo.count === 1 ? '' : 's'} who travel there.`
               : `Also showing ${travelInfo.count} performer${travelInfo.count === 1 ? '' : 's'} who travel to ${travelInfo.city}.`}
+          </span>
+        </div>
+      )}
+
+      {searchFallback && (
+        <div className="flex items-start gap-2 mx-6 my-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-100">
+          <SearchX className="w-4 h-4 shrink-0 mt-0.5" />
+          <span>
+            <span className="font-semibold">Sorry, we couldn't find anything for "{searchFallback}".</span>{' '}
+            Here's the closest we have.
           </span>
         </div>
       )}

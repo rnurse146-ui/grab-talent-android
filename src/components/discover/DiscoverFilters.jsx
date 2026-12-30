@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import MobileSheetSelect from '@/components/MobileSheetSelect';
+import { Search } from 'lucide-react';
 import { TALENT_CATEGORIES } from '@/lib/talentCategories';
 import { MUSIC_GENRES } from '@/lib/musicGenres';
 
@@ -24,13 +25,20 @@ export default function DiscoverFilters({ filters, setFilters, onApply, onReset 
         {/* Search in plain words — genres, name, city, style */}
         <div>
           <label className="text-xs text-slate-400 mb-1 block">Search — a genre, act name, city or style</label>
-          <Input
-            value={filters.search}
-            onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-            onKeyDown={(e) => { if (e.key === 'Enter') onApply(); }}
-            placeholder='e.g. "disco band" or "house DJ Manchester"'
-            className="bg-slate-900 border-slate-700"
-          />
+          <div className="flex gap-2">
+            <Input
+              value={filters.search}
+              onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+              onKeyDown={(e) => { if (e.key === 'Enter') onApply(); }}
+              placeholder='e.g. "disco band" or "house DJ Manchester"'
+              className="bg-slate-900 border-slate-700"
+            />
+            <Button onClick={onApply} className="shrink-0 bg-purple-600 hover:bg-purple-500">
+              <Search className="w-4 h-4 mr-1.5" />
+              Search
+            </Button>
+          </div>
+          <p className="text-xs text-slate-500 mt-1">Nothing quite right? We'll show the closest acts we have.</p>
         </div>
 
         {/* Row 1: Categories (multi-select) + City */}
