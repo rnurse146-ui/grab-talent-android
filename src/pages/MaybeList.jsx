@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
@@ -7,7 +7,9 @@ import { categoryLabel } from '@/lib/categoryLabel';
 import { money } from '@/lib/currency';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Heart, Star, MapPin, Banknote, Trash2, Calendar, Loader2, Scale, Share2 } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Heart, Star, MapPin, Banknote, Trash2, Calendar, Loader2, Scale, Share2, Search, X, ArrowUpDown } from 'lucide-react';
 import CompareView from '@/components/maybe/CompareView';
 import PageHeader from '@/components/PageHeader';
 import GuestLoginPrompt from '@/components/GuestLoginPrompt';
@@ -18,17 +20,69 @@ import { shareProfileLink, profileLink } from '@/lib/shareProfileLink';
 // Where the list was scrolled — coming back from a profile lands right there
 // instead of at the top of a long list
 const SCROLL_KEY = 'gt_maybe_scroll';
+// Search and sort choices survive leaving the list, so it comes back as you left it
+const FILTER_KEY = 'gt_maybe_filters';
+// The loaded list lives in memory for the session: coming back from a profile
+// shows it instantly instead of reloading and starting again
+let listCache = null;
+
+const readFilters = () => {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(FILTER_KEY) || '{}');
+    return { search: saved.search || '', sort: saved.sort || 'recent' };
+  } catch {
+    return { search: '', sort: 'recent' };
+  }
+};
+
+const categoryOf = (item) => categoryLabel(item.talent_category) || '';
 
 export default function MaybeList() {
-  const [isGuest, setIsGuest] = useState(false);
-  const [currentUser, setCurrentUser] = useState(null);
-  const [maybeList, setMaybeList] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialFilters = readFilters();
+  const [isGuest, setIsGuest] = useState(listCache?.isGuest ?? false);
+  const [currentUser, setCurrentUser] = useState(listCache?.currentUser ?? null);
+  const [maybeList, setMaybeList] = useState(listCache?.items ?? []);
+  const [loading, setLoading] = useState(!listCache);
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
   const [compareMode, setCompareMode] = useState(false);
+  const [search, setSearch] = useState(initialFilters.search);
+  const [sort, setSort] = useState(initialFilters.sort);
 
   const selectedItems = maybeList.filter(item => selectedIds.includes(item.id));
+
+  // Searching and sorting happen on the saved list — no reload, so the position
+  // in the list is kept
+  const visibleItems = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    const matches = !term
+      ? maybeList
+      : maybeList.filter(item =>
+          (item.talent_stage_name || '').toLowerCase().includes(term) ||
+          (item.talent_city || '').toLowerCase().includes(term) ||
+          categoryOf(item).toLowerCase().includes(term)
+        );
+    const sorted = [...matches];
+    if (sort === 'name') {
+      sorted.sort((a, b) => (a.talent_stage_name || '').localeCompare(b.talent_stage_name || ''));
+    } else if (sort === 'category') {
+      sorted.sort((a, b) => categoryOf(a).localeCompare(categoryOf(b)) || (a.talent_stage_name || '').localeCompare(b.talent_stage_name || ''));
+    } else if (sort === 'price') {
+      sorted.sort((a, b) => (a.talent_hourly_rate ?? Infinity) - (b.talent_hourly_rate ?? Infinity));
+    } else if (sort === 'rating') {
+      sorted.sort((a, b) => (b.talent_rating ?? 0) - (a.talent_rating ?? 0));
+    }
+    return sorted;
+  }, [maybeList, search, sort]);
+
+  useEffect(() => {
+    sessionStorage.setItem(FILTER_KEY, JSON.stringify({ search, sort }));
+  }, [search, sort]);
+
+  // Keep the in-memory copy in step with edits made on this page
+  useEffect(() => {
+    if (listCache) listCache = { ...listCache, items: maybeList, isGuest, currentUser };
+  }, [maybeList, isGuest, currentUser]);
 
   const toggleSelect = (item) => {
     setSelectedIds(prev => {
@@ -43,20 +97,39 @@ export default function MaybeList() {
 
   useEffect(() => { loadData(); }, []);
 
+  const restoringRef = useRef(false);
+
   // Remember the scroll position while browsing the list…
   useEffect(() => {
-    const remember = () => sessionStorage.setItem(SCROLL_KEY, String(window.scrollY));
+    const remember = () => {
+      if (restoringRef.current) return;
+      sessionStorage.setItem(SCROLL_KEY, String(window.scrollY));
+    };
     window.addEventListener('scroll', remember, { passive: true });
     return () => window.removeEventListener('scroll', remember);
   }, []);
 
-  // …and put the list back exactly there on the way back
+  // …and put the list back exactly there on the way back. Photos finish loading
+  // after the first attempt, so retry until the page is tall enough to get there.
   useEffect(() => {
     if (loading) return;
     const saved = Number(sessionStorage.getItem(SCROLL_KEY) || 0);
     if (saved <= 0) return;
-    const frame = requestAnimationFrame(() => window.scrollTo(0, saved));
-    return () => cancelAnimationFrame(frame);
+    restoringRef.current = true;
+    let done = false;
+    const tryRestore = () => {
+      if (done) return;
+      window.scrollTo(0, saved);
+      if (Math.abs(window.scrollY - saved) <= 2) done = true;
+    };
+    tryRestore();
+    const timers = [80, 200, 400, 700, 1100].map(delay => setTimeout(tryRestore, delay));
+    const release = setTimeout(() => { restoringRef.current = false; }, 1400);
+    return () => {
+      timers.forEach(clearTimeout);
+      clearTimeout(release);
+      restoringRef.current = false;
+    };
   }, [loading]);
 
   const loadData = async () => {
@@ -66,15 +139,20 @@ export default function MaybeList() {
     } catch {
       currentUser = null;
     }
+    let items = [];
+    let guest = false;
     if (currentUser) {
       setCurrentUser(currentUser);
       await mergeGuestMaybes(currentUser.id);
       const page = await base44.entities.MaybeList.filter({ seeker_id: currentUser.id }, { sort: '-created_date' });
-      setMaybeList(page.items);
+      items = page.items;
     } else {
+      guest = true;
       setIsGuest(true);
-      setMaybeList(getGuestMaybes());
+      items = getGuestMaybes();
     }
+    setMaybeList(items);
+    listCache = { items, isGuest: guest, currentUser };
     setLoading(false);
   };
 
@@ -119,7 +197,9 @@ export default function MaybeList() {
           </div>
           <div>
             <h1 className="text-2xl font-bold">Maybe List</h1>
-            <p className="text-slate-400 text-sm">{maybeList.length} saved talents</p>
+            <p className="text-slate-400 text-sm">
+              {search.trim() ? `${visibleItems.length} of ${maybeList.length} saved talents` : `${maybeList.length} saved talents`}
+            </p>
           </div>
           {!loading && maybeList.length >= 2 && (
             <Button
@@ -134,8 +214,46 @@ export default function MaybeList() {
             </Button>
           )}
         </div>
+
+        {!compareMode && maybeList.length > 0 && (
+          <div className="flex gap-2 mb-6">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search name, category or city"
+                className="pl-9 pr-9 border-zinc-700 bg-zinc-900 text-white placeholder:text-zinc-500"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-700"
+                  aria-label="Clear search"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+            <Select value={sort} onValueChange={setSort}>
+              <SelectTrigger className="w-[10.5rem] shrink-0 border-zinc-700 bg-zinc-900 text-white" aria-label="Sort saved talent">
+                <ArrowUpDown className="w-4 h-4 mr-1 text-zinc-400 shrink-0" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="recent">Recently saved</SelectItem>
+                <SelectItem value="name">Name A–Z</SelectItem>
+                <SelectItem value="category">Category</SelectItem>
+                <SelectItem value="price">Price: low–high</SelectItem>
+                <SelectItem value="rating">Rating: high–low</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+
         {selectedIds.length > 0 && !compareMode && (
-          <p className="text-xs text-zinc-500 -mt-6 mb-6">Tap the scales on {selectedIds.length < 2 ? 'one more talent' : 'more talents to compare up to 3'}, then hit Compare.</p>
+          <p className="text-xs text-zinc-500 mb-6">Tap the scales on {selectedIds.length < 2 ? 'one more talent' : 'more talents to compare up to 3'}, then hit Compare.</p>
         )}
 
         {isGuest && maybeList.length > 0 && (
@@ -167,9 +285,18 @@ export default function MaybeList() {
             onLoginPrompt={() => setShowLoginPrompt(true)}
             onDeselect={(id) => setSelectedIds(prev => prev.filter(selectedId => selectedId !== id))}
           />
+        ) : visibleItems.length === 0 ? (
+          <div className="text-center py-16 max-w-sm mx-auto">
+            <div className="w-20 h-20 rounded-full bg-zinc-900 border border-zinc-700 flex items-center justify-center mx-auto mb-5">
+              <Search className="w-9 h-9 text-zinc-400" />
+            </div>
+            <h2 className="text-xl font-semibold mb-2">No talent matches “{search.trim()}”</h2>
+            <p className="text-zinc-400 mb-6">Try another name or category, or clear the search to see every saved talent again.</p>
+            <Button onClick={() => setSearch('')} className="bg-white text-black hover:bg-zinc-100">Clear search</Button>
+          </div>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {maybeList.map((item, index) => (
+            {visibleItems.map((item, index) => (
               <motion.div key={item.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.05 }} className={`bg-zinc-900 rounded-2xl border overflow-hidden group ${selectedIds.includes(item.id) ? 'border-purple-500' : 'border-zinc-800'}`}>
                 <div className="relative aspect-square">
                   {item.talent_photo ? (
