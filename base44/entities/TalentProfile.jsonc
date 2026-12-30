@@ -293,6 +293,13 @@
       },
       "description": "Special skills or styles"
     },
+    "genres": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Music genres this act specialises in (e.g. Disco, House, Motown) \u2014 picked by bands, DJs and other music acts at setup and used by the Discover genre filter"
+    },
     "equipment_provided": {
       "type": "array",
       "items": {

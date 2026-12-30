@@ -13,6 +13,7 @@ import MobileSheetSelect from '@/components/MobileSheetSelect';
 import CameraCapture from '@/components/CameraCapture';
 import { isVideoUrl, isAudioUrl, isImageUrl } from '@/lib/mediaType';
 import { CURRENCIES, currencySymbol, money } from '@/lib/currency';
+import { MUSIC_GENRES, isMusicAct } from '@/lib/musicGenres';
 
 // Downscale large photos before upload — keeps setup uploads fast on mobile data
 function compressImage(file) {
@@ -85,7 +86,7 @@ const TALENT_CATEGORIES = [
   { value: 'mc_entertainer', label: 'MC / Entertainer', icon: '🎙️' },
 ];
 
-const EMPTY_FORM = { stage_name: '', talent_category: '', talent_categories: [], bio: '', currency: 'GBP', hourly_rate: '', evening_rate: '', day_rate: '', minimum_hours: '1', location_city: '', location_radius: '25', experience_years: '', specialties: [], profile_photo: '', media_gallery: [], equipment_provided: [], last_minute_available: false, social_links: { instagram: '', tiktok: '', facebook: '', youtube: '', website: '' } };
+const EMPTY_FORM = { stage_name: '', talent_category: '', talent_categories: [], bio: '', currency: 'GBP', hourly_rate: '', evening_rate: '', day_rate: '', minimum_hours: '1', location_city: '', location_radius: '25', experience_years: '', specialties: [], genres: [], profile_photo: '', media_gallery: [], equipment_provided: [], last_minute_available: false, social_links: { instagram: '', tiktok: '', facebook: '', youtube: '', website: '' } };
 
 // Unfinished wizard answers live on this device, keyed to the person filling it in
 const draftKey = (userId) => `gt_talentsetup_draft_${userId}`;
@@ -114,7 +115,7 @@ export default function TalentSetup() {
     if (profiles.length > 0) {
       const profile = profiles[0];
       setExistingProfile(profile);
-      setFormData({ stage_name: profile.stage_name || '', talent_category: profile.talent_category || '', talent_categories: profile.talent_categories?.length ? profile.talent_categories : (profile.talent_category ? [profile.talent_category] : []), bio: profile.bio || '', currency: profile.currency || 'GBP', hourly_rate: profile.hourly_rate?.toString() || '', evening_rate: profile.evening_rate?.toString() || '', day_rate: profile.day_rate?.toString() || '', minimum_hours: profile.minimum_hours?.toString() || '1', location_city: profile.location_city || '', location_radius: profile.location_radius?.toString() || '25', experience_years: profile.experience_years?.toString() || '', specialties: profile.specialties || [], profile_photo: profile.profile_photo || '', profile_video: profile.profile_video || '', media_gallery: profile.media_gallery || [], equipment_provided: profile.equipment_provided || [], last_minute_available: profile.last_minute_available || false, social_links: { instagram: profile.social_links?.instagram || '', tiktok: profile.social_links?.tiktok || '', facebook: profile.social_links?.facebook || '', youtube: profile.social_links?.youtube || '', website: profile.social_links?.website || '' } });
+      setFormData({ stage_name: profile.stage_name || '', talent_category: profile.talent_category || '', talent_categories: profile.talent_categories?.length ? profile.talent_categories : (profile.talent_category ? [profile.talent_category] : []), bio: profile.bio || '', currency: profile.currency || 'GBP', hourly_rate: profile.hourly_rate?.toString() || '', evening_rate: profile.evening_rate?.toString() || '', day_rate: profile.day_rate?.toString() || '', minimum_hours: profile.minimum_hours?.toString() || '1', location_city: profile.location_city || '', location_radius: profile.location_radius?.toString() || '25', experience_years: profile.experience_years?.toString() || '', specialties: profile.specialties || [], genres: profile.genres || [], profile_photo: profile.profile_photo || '', profile_video: profile.profile_video || '', media_gallery: profile.media_gallery || [], equipment_provided: profile.equipment_provided || [], last_minute_available: profile.last_minute_available || false, social_links: { instagram: profile.social_links?.instagram || '', tiktok: profile.social_links?.tiktok || '', facebook: profile.social_links?.facebook || '', youtube: profile.social_links?.youtube || '', website: profile.social_links?.website || '' } });
       setProfileVideo(profile.profile_video || null);
       setProfilePhoto(profile.profile_photo);
     } else if (currentUser.preferred_city) {
@@ -202,6 +203,10 @@ export default function TalentSetup() {
   const removeFromGallery = (index) => setFormData(prev => ({ ...prev, media_gallery: prev.media_gallery.filter((_, i) => i !== index) }));
   const addSpecialty = () => { if (specialtyInput.trim() && !formData.specialties.includes(specialtyInput.trim())) { setFormData(prev => ({ ...prev, specialties: [...prev.specialties, specialtyInput.trim()] })); setSpecialtyInput(''); } };
   const removeSpecialty = (index) => setFormData(prev => ({ ...prev, specialties: prev.specialties.filter((_, i) => i !== index) }));
+  const toggleGenre = (genre) => setFormData(prev => ({
+    ...prev,
+    genres: prev.genres.includes(genre) ? prev.genres.filter(g => g !== genre) : [...prev.genres, genre]
+  }));
 
   // AI profile helper (secure server-side function) — writes a catchy bio and suggests specialties
   const [aiBioLoading, setAiBioLoading] = useState(false);
@@ -346,6 +351,34 @@ export default function TalentSetup() {
                   <button type="button" onClick={handleSuggestSpecialties} disabled={aiSpecLoading} className="flex items-center gap-1.5 text-xs text-purple-300 hover:text-purple-200 disabled:opacity-50 mt-2"><Sparkles className="w-3.5 h-3.5" />{aiSpecLoading ? 'Thinking...' : 'Suggest specialties with AI'}</button>
                   {formData.specialties.length > 0 && (<div className="flex flex-wrap gap-2 mt-3">{formData.specialties.map((s, i) => (<span key={i} className="inline-flex items-center gap-1 px-3 py-1 bg-purple-500/20 text-purple-300 rounded-full text-sm">{s}<button onClick={() => removeSpecialty(i)} className="hover:text-white"><X className="w-3 h-3" /></button></span>))}</div>)}
                 </div>
+
+                {/* Music genres — bands, DJs and other music acts so seekers can
+                    filter for a style (e.g. a band that plays disco / house) */}
+                {isMusicAct(formData.talent_categories) && (
+                  <div>
+                    <Label className="text-slate-400">Music genres you play</Label>
+                    <p className="text-xs text-slate-500 mt-1 mb-2">Pick as many as you like — seekers filter by these.</p>
+                    <div className="flex flex-wrap gap-2">
+                      {MUSIC_GENRES.map(genre => {
+                        const active = formData.genres.includes(genre);
+                        return (
+                          <button
+                            key={genre}
+                            type="button"
+                            onClick={() => toggleGenre(genre)}
+                            className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-all ${
+                              active
+                                ? 'bg-purple-600 border-purple-500 text-white'
+                                : 'bg-slate-900 border-slate-700 text-slate-400 hover:border-slate-500'
+                            }`}
+                          >
+                            {genre}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 <div>
                   <Label className="text-slate-400">Equipment You Provide</Label>

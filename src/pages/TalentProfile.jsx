@@ -205,10 +205,11 @@ export default function TalentProfile() {
               )}
               {profile.total_bookings > 0 && (<div className="flex items-center gap-2 text-slate-400"><Calendar className="w-4 h-4" />{profile.total_bookings} bookings</div>)}
             </div>
-            {(profile.experience_years || profile.specialties?.length > 0) && (
+            {(profile.experience_years || profile.specialties?.length > 0 || profile.genres?.length > 0) && (
               <div className="flex flex-wrap gap-2 mb-6">
                 {profile.experience_years && (<Badge className="bg-purple-500/20 text-purple-300"><Award className="w-3 h-3 mr-1" />{profile.experience_years} years experience</Badge>)}
                 {profile.specialties?.map((spec, i) => (<Badge key={i} variant="secondary" className="bg-slate-800 text-slate-300">{spec}</Badge>))}
+                {profile.genres?.map((genre, i) => (<Badge key={`g-${i}`} variant="secondary" className="bg-purple-500/20 text-purple-200"><Music className="w-3 h-3 mr-1" />{genre}</Badge>))}
               </div>
             )}
 

@@ -5,6 +5,7 @@ import { createPageUrl } from '@/utils';
 import { categoryLabel } from '@/lib/categoryLabel';
 import { isImageUrl } from '@/lib/mediaType';
 import { TALENT_CATEGORIES } from '@/lib/talentCategories';
+import { MUSIC_GENRES } from '@/lib/musicGenres';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -31,6 +32,7 @@ import { getHiddenUserIds } from '@/lib/safety';
 
 const EMPTY_FILTERS = {
   categories: [],
+  genres: [],
   maxPrice: '',
   minPrice: '',
   budgetBasis: 'hourly',
@@ -87,6 +89,7 @@ export default function Discover() {
 
   const [filtersState, setFilters] = useState({
     categories: [],
+    genres: [],
     maxPrice: '',
     minPrice: '',
     budgetBasis: 'hourly',
@@ -104,6 +107,7 @@ export default function Discover() {
   // How many filters differ from the default — shown as a badge on the Filters button
   const activeFilterCount =
     (filters.categories.length > 0 ? 1 : 0) +
+    (filters.genres.length > 0 ? 1 : 0) +
     (filters.city ? 1 : 0) +
     (filters.minPrice ? 1 : 0) +
     (filters.maxPrice ? 1 : 0) +
@@ -189,6 +193,14 @@ export default function Discover() {
       filtered = filtered.filter(t => {
         const cats = t.talent_categories?.length ? t.talent_categories : [t.talent_category];
         return filters.categories.some(c => cats.includes(c));
+      });
+    }
+
+    // Genres: a band or DJ that plays any of the chosen styles
+    if (filters.genres?.length > 0) {
+      filtered = filtered.filter(t => {
+        const talentGenres = (t.genres || []).map(g => g.toLowerCase());
+        return filters.genres.some(g => talentGenres.includes(g.toLowerCase()));
       });
     }
 
@@ -528,6 +540,37 @@ export default function Discover() {
                     );
                   })}
                 </div>
+
+                {/* Genres — for a band or DJ that plays a particular style */}
+                <div className="mt-6">
+                  <label className="text-sm font-semibold text-white mb-1 block">🎵 Music genre <span className="text-zinc-500 font-normal">(optional)</span></label>
+                  <p className="text-xs text-zinc-400 mb-3">Looking for a band or DJ that plays a particular style? Pick as many as you like.</p>
+                  {filters.genres.length > 0 && (
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs text-zinc-400">{filters.genres.length} selected</span>
+                      <button onClick={() => setFilters(f => ({ ...f, genres: [] }))} className="text-xs text-white underline">Clear all</button>
+                    </div>
+                  )}
+                  <div className="flex flex-wrap gap-2 max-h-56 overflow-y-auto">
+                    {MUSIC_GENRES.map(genre => {
+                      const active = filters.genres.includes(genre);
+                      return (
+                        <button
+                          key={genre}
+                          onClick={() => setFilters(f => ({
+                            ...f,
+                            genres: active ? f.genres.filter(g => g !== genre) : [...f.genres, genre]
+                          }))}
+                          className={`px-3 py-2 rounded-full text-sm font-medium border transition-all ${
+                            active ? 'bg-white text-black border-white' : 'bg-zinc-900 border-zinc-700 text-zinc-300 hover:border-zinc-500'
+                          }`}
+                        >
+                          {genre}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </motion.div>
             )}
 
@@ -849,6 +892,7 @@ export default function Discover() {
                 </div>
                 <div>
                   <label className="text-xs text-slate-400 mb-1 block">City</label>
+
                   <Input value={filters.city} onChange={(e) => setFilters({...filters, city: e.target.value})} placeholder="Any location" className="bg-slate-900 border-slate-700" />
                   <label className="text-xs text-slate-400 mb-1 mt-3 block">Distance from event city</label>
                   <MobileSheetSelect
@@ -867,6 +911,37 @@ export default function Discover() {
                     contentClassName="bg-slate-900 border-slate-700"
                   />
                   <p className="text-xs text-slate-500 mt-1">Talent based in the event city always shows first</p>
+                </div>
+              </div>
+
+              {/* Genres — bands, DJs and other music acts by style */}
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="text-xs text-slate-400 block">Music genre — select as many as you like</label>
+                  {filters.genres.length > 0 && (
+                    <button onClick={() => setFilters(f => ({ ...f, genres: [] }))} className="text-xs text-slate-300 underline">Clear</button>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto">
+                  {MUSIC_GENRES.map(genre => {
+                    const active = filters.genres.includes(genre);
+                    return (
+                      <button
+                        key={genre}
+                        onClick={() => setFilters(prev => ({
+                          ...prev,
+                          genres: active ? prev.genres.filter(g => g !== genre) : [...prev.genres, genre]
+                        }))}
+                        className={`px-3 py-1.5 rounded-xl text-sm font-medium border transition-all ${
+                          active
+                            ? 'bg-purple-600 border-purple-500 text-white'
+                            : 'bg-slate-900 border-slate-700 text-slate-400 hover:border-slate-500'
+                        }`}
+                      >
+                        {genre}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -1099,6 +1174,12 @@ export default function Discover() {
                         {categoryLabel(currentTalent.talent_categories?.[0] || currentTalent.talent_category)}
                         {currentTalent.talent_categories?.length > 1 && <span className="text-zinc-400"> +{currentTalent.talent_categories.length - 1} more</span>}
                       </p>
+                      {currentTalent.genres?.length > 0 && (
+                        <p className="text-zinc-200 text-sm mb-3">
+                          🎵 {currentTalent.genres.slice(0, 4).join(' · ')}
+                          {currentTalent.genres.length > 4 && <span className="text-zinc-400"> +{currentTalent.genres.length - 4}</span>}
+                        </p>
+                      )}
                       <div className="flex flex-wrap gap-2 mb-3">
                         <Badge variant="secondary" className="bg-white/20 text-white"><MapPin className="w-3 h-3 mr-1" />{currentTalent.location_city}</Badge>
                         {travelIds.has(currentTalent.id) && travelInfo && (
