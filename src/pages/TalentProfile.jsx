@@ -6,14 +6,12 @@ import { money } from '@/lib/currency';
 import { socialHref } from '@/lib/socialLinks';
 import { equipmentOption } from '@/lib/equipment';
 import { useAuth } from '@/lib/AuthContext';
-import { motion } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Star, MapPin, Banknote, CheckCircle2, Clock, Calendar, ChevronLeft, ChevronRight, MessageSquare, Image, Loader2, Award, Eye, Pencil, Instagram, Facebook, Youtube, Globe, Music, Play, Compass, Handshake, Zap, Settings as SettingsIcon } from 'lucide-react';
+import { Star, MapPin, Banknote, CheckCircle2, Clock, Calendar, ChevronLeft, ChevronRight, MessageSquare, Loader2, Award, Eye, Pencil, Instagram, Facebook, Youtube, Globe, Music, Compass, Handshake, Zap, Settings as SettingsIcon } from 'lucide-react';
 import TikTokIcon from '@/components/TikTokIcon';
-import { isVideoUrl, isAudioUrl, isImageUrl } from '@/lib/mediaType';
 import AvailabilityMiniCalendar from '@/components/talent/AvailabilityMiniCalendar';
 import AvailabilityManager from '@/components/talent/AvailabilityManager';
 import ShareProfile from '@/components/talent/ShareProfile';
@@ -21,6 +19,7 @@ import ProfileBookings from '@/components/talent/ProfileBookings';
 import ProfileVisibilityToggle from '@/components/talent/ProfileVisibilityToggle';
 import JunkFolderReminder from '@/components/talent/JunkFolderReminder';
 import MediaViewer from '@/components/talent/MediaViewer';
+import ProfileMediaCarousel from '@/components/talent/ProfileMediaCarousel';
 import Logo from '@/components/Logo';
 import SafetyMenu from '@/components/safety/SafetyMenu';
 import { SettingsGear, LogoutButton } from '@/components/HeaderActions';
@@ -157,25 +156,7 @@ export default function TalentProfile() {
       <div className={`max-w-4xl mx-auto px-6 py-8 ${deckBack && !isOwner ? 'pb-28' : ''}`}>
         <div className="flex flex-col md:flex-row gap-8 mb-10">
           <div className="md:w-1/3">
-            <div className="rounded-3xl overflow-hidden bg-slate-800">
-              {profile.profile_video ? (
-                profile.profile_video.match(/\.(mp4|mov|webm)/i) ? (
-                  <video src={profile.profile_video} controls autoPlay muted loop playsInline className="w-full aspect-square object-cover" poster={profile.profile_photo || undefined} />
-                ) : isImageUrl(profile.profile_video) ? (
-                  <img src={profile.profile_video} alt={`${profile.stage_name} — best work`} className="w-full aspect-square object-cover" />
-                ) : (
-                  <div className="aspect-square flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-purple-900 to-orange-900 p-6">
-                    {profile.profile_photo && <img src={profile.profile_photo} alt={profile.stage_name} className="w-24 h-24 rounded-full object-cover border-4 border-white/20" />}
-                    <audio src={profile.profile_video} controls className="w-full" />
-                    <p className="text-sm text-slate-300 text-center">🎵 Music Sample</p>
-                  </div>
-                )
-              ) : profile.profile_photo ? (
-                <img src={profile.profile_photo} alt={profile.stage_name} className="w-full aspect-square object-cover" />
-              ) : (
-                <div className="aspect-square bg-gradient-to-br from-purple-900 to-orange-900 flex items-center justify-center"><span className="text-6xl">🎭</span></div>
-              )}
-            </div>
+            <ProfileMediaCarousel profile={profile} onOpen={setViewerIndex} />
           </div>
           <div className="md:w-2/3">
             <div className="flex items-start justify-between mb-4">
@@ -298,31 +279,6 @@ export default function TalentProfile() {
             <AvailabilityMiniCalendar talentProfileId={profile.id} />
           )}
         </div>
-
-        {profile.media_gallery?.length > 0 && (
-          <div className="mb-10">
-            <h2 className="text-xl font-semibold mb-4 flex items-center gap-2"><Image className="w-5 h-5 text-purple-400" />Gallery</h2>
-            <div className="grid grid-cols-3 md:grid-cols-4 gap-3">
-              {profile.media_gallery.map((url, i) => (
-                <motion.div key={i} whileHover={{ scale: 1.02 }} className="relative aspect-square rounded-xl overflow-hidden cursor-pointer bg-slate-800" onClick={() => setViewerIndex(i)}>
-                  {isVideoUrl(url) ? (
-                    <>
-                      <video src={url} muted playsInline preload="metadata" className="w-full h-full object-cover" />
-                      <div className="absolute inset-0 flex items-center justify-center bg-black/30"><Play className="w-8 h-8 text-white fill-white" /></div>
-                    </>
-                  ) : isAudioUrl(url) ? (
-                    <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-purple-900/60 to-slate-800">
-                      <Music className="w-7 h-7 text-purple-300" />
-                      <span className="text-[10px] text-slate-400">Audio clip</span>
-                    </div>
-                  ) : (
-                    <img src={url} alt="" className="w-full h-full object-cover" />
-                  )}
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        )}
 
         <div>
           <h2 className="text-xl font-semibold mb-4 flex items-center gap-2"><Star className="w-5 h-5 text-yellow-500" />Reviews</h2>
