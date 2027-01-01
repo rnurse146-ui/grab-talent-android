@@ -938,9 +938,9 @@ export default function Discover() {
             <div className="w-24 h-24 rounded-full bg-slate-800 flex items-center justify-center mx-auto mb-4">
               <Star className="w-10 h-10 text-slate-600" />
             </div>
-            <h2 className="text-xl font-semibold mb-2">Sorry — that's all we have for now</h2>
+            <h2 className="text-xl font-semibold mb-2">Sorry, we do not have your talent in this area at the moment</h2>
             <p className="text-slate-400 mb-6">
-              More talent is being added all the time. Try looking for something different and we'll refilter this deck right here — no need to start again.
+              Please check back in the future, as our talent database is always growing. You can also try looking for something different and we'll refilter this deck right here — no need to start again.
             </p>
             <Button onClick={lookForSomethingDifferent} className="w-full bg-purple-600 hover:bg-purple-500">
               <Filter className="w-4 h-4 mr-2" />
